@@ -105,7 +105,7 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: "#46A53A",
+        backgroundColor: "#41811F",
     },
     content: {
         flex: 1,

@@ -28,16 +28,11 @@ const RegisterScreen = () => {
         KonkhmerSleokchher: require("@/assets/fonts/KonkhmerSleokchher-Regular.ttf"),
     });
 
-    const hasUsername = Boolean(register.username);
-    const hasEmail = Boolean(register.email);
-    const hasPassword = Boolean(register.password);
-    const passwordsMatch = passwordIsValid === register.password;
-
     const isFormValid =
-        hasUsername &&
-        hasEmail &&
-        hasPassword &&
-        passwordsMatch;
+        register.username &&
+        register.email &&
+        register.password &&
+        passwordIsValid === register.password;
 
     const handleRegister = async () => {
         setLoading(true);
@@ -156,14 +151,14 @@ const RegisterScreen = () => {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: "#46A53A",
+        backgroundColor: "#41811F",
     },
     content: {
         flex: 1,
         alignItems: "center",
         justifyContent: "center",
         padding: 20,
-        backgroundColor: "#46A53A",
+        backgroundColor: "#41811F",
     },
     logo: {
         fontSize: 48,
