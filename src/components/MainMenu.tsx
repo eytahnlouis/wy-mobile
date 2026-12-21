@@ -14,7 +14,8 @@ type MainMenuProps = {
 
 /**
  * Maquette p.5 — menu par-dessus la carte : Mon compte, Nous contacter, Enlever les pubs.
- * Conducteur connecté : un élément "Se déconnecter" s'ajoute (hors maquette).
+ * Hors maquette : "Paramètres" (autorisations, suppression du compte) pour tous,
+ * et "Se déconnecter" pour un conducteur connecté.
  * La carte derrière est voilée (un vrai flou demanderait le module natif expo-blur).
  */
 export function MainMenu({visible, onClose}: MainMenuProps) {
@@ -30,7 +31,7 @@ export function MainMenu({visible, onClose}: MainMenuProps) {
         if (visible) login.isLoggedIn().then(setIsLoggedIn);
     }, [visible]);
 
-    const go = (path: "/driver" | "/login" | "/support") => {
+    const go = (path: "/driver" | "/login" | "/support" | "/settings") => {
         onClose();
         // Déjà sur cet écran (ex. "Mon compte" depuis l'écran conducteur) : ne pas en empiler un second,
         // qui lancerait un deuxième suivi GPS.
@@ -90,6 +91,13 @@ export function MainMenu({visible, onClose}: MainMenuProps) {
                                 <FontAwesome name="question" size={24} color={wy.white}/>
                             </View>
                             <Text style={styles.itemText}>Nous contacter</Text>
+                        </TouchableOpacity>
+
+                        <TouchableOpacity style={styles.item} onPress={() => go("/settings")}>
+                            <View style={[styles.icon, {backgroundColor: wy.settingsIcon}]}>
+                                <FontAwesome name="cog" size={26} color={wy.white}/>
+                            </View>
+                            <Text style={styles.itemText}>Paramètres</Text>
                         </TouchableOpacity>
 
                         {isLoggedIn && (

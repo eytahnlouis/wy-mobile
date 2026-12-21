@@ -47,6 +47,11 @@ export const login = {
     await SecureStore.deleteItemAsync("refreshToken");
   },
 
+  /** Suppression définitive du compte connecté ; le mot de passe est redemandé par le serveur. */
+  deleteAccount: async (password: string) => {
+    await apiClient.delete("/auth/me/", { data: { password } });
+  },
+
   getCurrentUser: async () => {
     const token = await SecureStore.getItemAsync("userToken");
     if (!token) return null;

@@ -14,6 +14,7 @@ export const wy = {
     accountIcon: "#8A7466",
     contactIcon: "#D46A6A",
     logoutIcon: "#5E5E5E",
+    settingsIcon: "#4A7FA8",
     gradientFrom: "#8BE04A",
     gradientTo: "#41811F",
 };
