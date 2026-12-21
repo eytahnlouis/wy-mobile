@@ -3,25 +3,25 @@ import * as SecureStore from "expo-secure-store";
 
 //  JWT Authentication Service
 export const login = {
+  /**
+   * Inscription conducteur (les passagers n'ont pas de compte).
+   * L'email sert d'identifiant ; le compte est créé en "Client" et un admin
+   * active le rôle Conducteur après vérification de la plaque.
+   */
   register: async ({
-    username,
     email,
     password,
-    isDriver,
     license_plate,
   }: {
-    username: string;
     email: string;
     password: string;
-    isDriver: boolean;
     license_plate: string;
   }) => {
     const response = await apiClient.post("/auth/register/", {
-      username,
+      username: email,
       email,
       password,
-      role: isDriver ? "2" : "1", // 1 pour passager, 2 pour conducteur
-      license_plate: isDriver ? license_plate : null,
+      license_plate,
     });
     return response.data;
   },
@@ -38,6 +38,10 @@ export const login = {
 
     return response.data;
   },
+  isLoggedIn: async () => {
+    return !!(await SecureStore.getItemAsync("userToken"));
+  },
+
   logout: async () => {
     await SecureStore.deleteItemAsync("userToken");
     await SecureStore.deleteItemAsync("refreshToken");

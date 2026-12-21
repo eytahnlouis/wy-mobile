@@ -2,8 +2,7 @@ import {useEffect, useState} from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 interface BusStop {
-    id: number;
-    stop_id: string;
+    id: string;
     name: string;
     lat: number;
     lon: number;
@@ -11,14 +10,14 @@ interface BusStop {
 
 interface BusLineStop {
     id: number;
-    bus_line: number;
+    bus_line: string;
     stop: BusStop;
     sequence: number;
 }
 
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24h, cohérent avec le reste
 
-export function useBusStops(busLineId: number | null) {
+export function useBusStops(busLineId: string | null) {
     const [stops, setStops] = useState<BusLineStop[]>([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -53,7 +52,7 @@ export function useBusStops(busLineId: number | null) {
 
             try {
                 const response = await fetch(
-                    `${process.env.EXPO_PUBLIC_API_URL}/api/gtfs/bus-line-stops/?bus_line_id=${busLineId}`
+                    `${process.env.EXPO_PUBLIC_API_URL}/gtfs/bus-line-stops/?bus_line_id=${busLineId}`
                 );
                 if (!response.ok) throw new Error(`HTTP ${response.status}`);
                 const data = await response.json();
