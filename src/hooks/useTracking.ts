@@ -7,12 +7,30 @@ interface UseTrackingOptions {
     onBusUpdate?: (data: BusUpdateMessage) => void;
 }
 
-export interface BusUpdateMessage {
-    bus_id: number;
+export interface StopEta {
+    stop_id: string;
+    name: string;
+    eta_minutes: number;
+}
+
+/** Messages reçus du serveur (ws/tracking/), voir TrackingConsumer côté backend. */
+export type TrackingMessage =
+    | {
+    type: "bus_update";
+    bus_id: string;
+    bus_line_id: string;
     location: { lat: number; lon: number };
     is_full: boolean;
-    etas: Record<string, number>;
+    speed: number | null;
+    heading: number | null;
+    timestamp: string;
+    etas: StopEta[];
 }
+    | { type: "subscribed"; bus_line_id: string }
+    | { type: "error"; code: string; detail: string };
+
+/** @deprecated garder pour compatibilité : utiliser TrackingMessage. */
+export type BusUpdateMessage = TrackingMessage;
 
 const useTracking = ({busLineId, authToken, onBusUpdate}: UseTrackingOptions) => {
     const ws = useRef<InstanceType<typeof globalThis.WebSocket> | null>(null);

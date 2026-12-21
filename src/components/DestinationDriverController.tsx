@@ -1,23 +1,21 @@
 import {useState} from "react";
-import { StyleSheet, View, TouchableOpacity, Text } from "react-native";
-import { busLineService } from "../api/busLineService";
+import {StyleSheet, Text, TouchableOpacity, View} from "react-native";
+import {busLineService} from "../api/busLineService";
 import useTracking from "../hooks/useTracking";
-import apiClient from "../api/client";
 
 export default function DestinationDriverController() {
-    
 
-     
-    const [busLine, setBusLine] = useState(1);
+
+    const [busLine, setBusLine] = useState("");
 
     const destinations = busLineService.getAll().then(lines => {
-        return lines.map(line => ({ id: line.id, name: line.name }));
+        return lines.map(line => ({id: line.id, name: line.name}));
     }).catch(err => {
         console.error("Error fetching bus lines:", err);
         return [];
     });
 
-    const { sendLocation, isConnected } = useTracking({
+    const {sendLocation, isConnected} = useTracking({
         busLineId: busLine,
         onBusUpdate: (msg) => console.log("bus update:", msg),
     });
@@ -36,7 +34,7 @@ export default function DestinationDriverController() {
                 <Text>Destination</Text>
             </TouchableOpacity>
 
-            
+
         </View>
     );
 

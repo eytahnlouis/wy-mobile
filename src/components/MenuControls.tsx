@@ -1,34 +1,42 @@
-import { TouchableOpacity, View, StyleSheet } from "react-native";
+import {StyleSheet, TouchableOpacity, View, ViewStyle} from "react-native";
+import {wy} from "../theme/wy";
 
 type HamburgerProps = {
-  onPress: () => void;
-  open?: boolean;
+    onPress: () => void;
+    open?: boolean;
+    style?: ViewStyle;
 };
 
-export function HamburgerButton({ onPress, open = false }: HamburgerProps) {
-  return (
-    <TouchableOpacity onPress={onPress} style={styles.button}>
-      <View style={styles.line} />
-      <View style={styles.line} />
-      <View style={[styles.line, { width: open ? 24 : 16 }]} />
-    </TouchableOpacity>
-  );
+/** Bouton menu rond vert de la maquette (trois barres blanches). */
+export function HamburgerButton({onPress, open = false, style}: HamburgerProps) {
+    return (
+        <TouchableOpacity
+            onPress={onPress}
+            style={[styles.button, style]}
+            accessibilityRole="button"
+            accessibilityLabel={open ? "Fermer le menu" : "Ouvrir le menu"}
+        >
+            <View style={styles.line}/>
+            <View style={styles.line}/>
+            <View style={styles.line}/>
+        </TouchableOpacity>
+    );
 }
 
 const styles = StyleSheet.create({
-  button: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    backgroundColor: "#2db54b",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 5,
-  },
-  line: {
-    width: 24,
-    height: 3,
-    borderRadius: 2,
-    backgroundColor: "#fff",
-  },
+    button: {
+        width: 72,
+        height: 72,
+        borderRadius: 36,
+        backgroundColor: wy.burgerGreen,
+        alignItems: "center",
+        justifyContent: "center",
+        gap: 5,
+    },
+    line: {
+        width: 38,
+        height: 6,
+        borderRadius: 1,
+        backgroundColor: wy.white,
+    },
 });

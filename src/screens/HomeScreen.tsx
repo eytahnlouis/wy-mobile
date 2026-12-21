@@ -6,8 +6,9 @@ import {BusCard} from "../components/Home/BusCard";
 import {useLocation} from "../hooks/useLocation";
 import {router} from "expo-router";
 import {StatusBar} from "expo-status-bar";
+import {SafeAreaView} from "react-native-safe-area-context";
 import {HamburgerButton} from "../components/MenuControls";
-import ControllerScreen from "./ControllerScreen";
+import {MainMenu} from "../components/MainMenu";
 
 export default function HomeScreen() {
     const [loading, setLoading] = useState(false);
@@ -95,8 +96,8 @@ export default function HomeScreen() {
         },
         HamburgerButton: {
             position: "absolute",
-            top: 120,
-            left: 40,
+            top: 40,
+            right: 26,
             zIndex: 1,
         },
 
@@ -110,6 +111,7 @@ export default function HomeScreen() {
         },
     });
     return (
+        <View style={StyleSheet.absoluteFillObject}>
         <MapView
             ref={mapRef}
             style={StyleSheet.absoluteFillObject}
@@ -119,14 +121,13 @@ export default function HomeScreen() {
             pitchEnabled // inclinaison
             showsUserLocation
             followsUserLocation
-        >
-            <View style={styles.HamburgerButton}>
-                <HamburgerButton onPress={() => setIsOpen(!isOpen)}/>
-                {isOpen && (<ControllerScreen onClose={() => setIsOpen(!isOpen)}/>
-                )}
-            </View>
+        />
+            <SafeAreaView style={styles.HamburgerButton} edges={["top"]}>
+                <HamburgerButton onPress={() => setIsOpen(true)}/>
+            </SafeAreaView>
+            <MainMenu visible={isOpen} onClose={() => setIsOpen(false)}/>
 
-            <View style={{flex: 1, backgroundColor: "transparent"}}>
+            <View style={{flex: 1, backgroundColor: "transparent"}} pointerEvents="box-none">
                 <View style={styles.card}>
                     <BusCard
                         buses={[
@@ -155,7 +156,7 @@ export default function HomeScreen() {
                     />
                 </View>
             </View>
-            <StatusBar style="light"/>
-        </MapView>
+            <StatusBar style="dark"/>
+        </View>
     );
 }
