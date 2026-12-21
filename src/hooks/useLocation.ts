@@ -14,6 +14,11 @@ export const useLocation = (
       let { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== "granted") return;
 
+      // Position de départ immédiate : le suivi ci-dessous n'émet parfois qu'au premier déplacement.
+      // Pas d'envoi au serveur ici (onLocationUpdate) : cette position peut être ancienne.
+      const lastKnown = await Location.getLastKnownPositionAsync();
+      if (lastKnown) setLocation((current) => current ?? lastKnown);
+
       subscription = await Location.watchPositionAsync(
         {
           accuracy: Location.Accuracy.High,

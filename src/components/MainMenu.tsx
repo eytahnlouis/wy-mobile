@@ -1,6 +1,6 @@
 import React, {useEffect, useState} from "react";
 import {Alert, Modal, StyleSheet, Text, TouchableOpacity, View} from "react-native";
-import {SafeAreaView} from "react-native-safe-area-context";
+import {useSafeAreaInsets} from "react-native-safe-area-context";
 import {usePathname, useRouter} from "expo-router";
 import {FontAwesome} from "@expo/vector-icons";
 import {login} from "../api/authService";
@@ -20,6 +20,9 @@ type MainMenuProps = {
 export function MainMenu({visible, onClose}: MainMenuProps) {
     const router = useRouter();
     const pathname = usePathname();
+    // Dans un Modal iOS, SafeAreaView ne reçoit pas les marges de l'écran : on les applique à la main,
+    // pour que le bouton fermer tombe exactement sur le bouton menu de l'écran en dessous.
+    const insets = useSafeAreaInsets();
     const [isLoggedIn, setIsLoggedIn] = useState(false);
 
     // Relu à chaque ouverture : la connexion a pu changer depuis le dernier affichage
@@ -71,8 +74,8 @@ export function MainMenu({visible, onClose}: MainMenuProps) {
     return (
         <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
             <View style={styles.veil}>
-                <SafeAreaView style={styles.safe}>
-                    <HamburgerButton open onPress={onClose} style={styles.burger}/>
+                <View style={[styles.safe, {paddingTop: insets.top, paddingBottom: insets.bottom}]}>
+                    <HamburgerButton open onPress={onClose} style={{...styles.burger, top: insets.top + 40}}/>
 
                     <View style={styles.items}>
                         <TouchableOpacity style={styles.item} onPress={openAccount}>
@@ -102,7 +105,7 @@ export function MainMenu({visible, onClose}: MainMenuProps) {
                     <TouchableOpacity style={styles.adsButton} onPress={removeAds}>
                         <Text style={styles.adsText}>Enlever les pubs</Text>
                     </TouchableOpacity>
-                </SafeAreaView>
+                </View>
             </View>
         </Modal>
     );
@@ -111,7 +114,7 @@ export function MainMenu({visible, onClose}: MainMenuProps) {
 const styles = StyleSheet.create({
     veil: {flex: 1, backgroundColor: "rgba(255, 255, 255, 0.45)"},
     safe: {flex: 1},
-    burger: {position: "absolute", top: 40, right: 26},
+    burger: {position: "absolute", right: 26},
     items: {
         flex: 1,
         justifyContent: "center",
