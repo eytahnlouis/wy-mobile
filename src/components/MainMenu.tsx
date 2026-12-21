@@ -109,10 +109,6 @@ export function MainMenu({visible, onClose}: MainMenuProps) {
                             </TouchableOpacity>
                         )}
                     </View>
-
-                    <TouchableOpacity style={styles.adsButton} onPress={removeAds}>
-                        <Text style={styles.adsText}>Enlever les pubs</Text>
-                    </TouchableOpacity>
                 </View>
             </View>
         </Modal>
