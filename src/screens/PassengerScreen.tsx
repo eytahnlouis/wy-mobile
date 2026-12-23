@@ -13,14 +13,10 @@ import {useAllStops} from "../hooks/useAllStops";
 import {useNearestStops} from "../hooks/useNearestStops";
 import {useArrivals} from "../hooks/useArrivals";
 import {formatDistance} from "../utils/geo";
+import {formatEta} from "../utils/eta";
 import type {Arrival} from "../api/arrivalsService";
 
 const BRAND = "#41811F";
-
-const formatEta = (seconds: number) => {
-    if (seconds < 60) return "< 1 min";
-    return `${Math.ceil(seconds / 60)} min`;
-};
 
 export default function PassengerScreen() {
     const {stops, loading: stopsLoading, error: stopsError} = useAllStops();

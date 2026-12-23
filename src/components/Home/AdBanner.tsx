@@ -1,24 +1,24 @@
-// components/AdBanner.tsx
-import { View, Text, StyleSheet } from "react-native";
+import {StyleSheet, Text, View} from "react-native";
 
+/** Emplacement publicitaire, volontairement neutre pour ne pas se confondre avec les horaires. */
 export function AdBanner() {
-  return (
-    <View style={styles.container}>
-      <Text style={styles.text}>PUB.</Text>
-    </View>
-  );
+    return (
+        <View style={styles.container}>
+            <Text style={styles.text}>Publicité</Text>
+        </View>
+    );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    backgroundColor: "#27a244",
-    paddingVertical: 16,
-    alignItems: "center",
-  },
-  text: {
-    fontSize: 22,
-    fontWeight: "500",
-    color: "#fff",
-    letterSpacing: 2,
-  },
+    container: {
+        backgroundColor: "#F0F0F0",
+        borderRadius: 12,
+        height: 50,
+        alignItems: "center",
+        justifyContent: "center",
+    },
+    text: {
+        fontSize: 12,
+        color: "#5E5E5E",
+    },
 });

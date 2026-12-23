@@ -21,7 +21,7 @@ export function useNearestStops(stops: StopPoint[], count = 3) {
         try {
             const {status} = await Location.requestForegroundPermissionsAsync();
             if (status !== "granted") {
-                setError("Localisation refusée : choisis ton arrêt à la main.");
+                setError("Autorise la localisation pour voir les bus proches.");
                 return;
             }
             const pos = await Location.getCurrentPositionAsync({

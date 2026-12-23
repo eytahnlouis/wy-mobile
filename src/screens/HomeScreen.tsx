@@ -129,31 +129,7 @@ export default function HomeScreen() {
 
             <View style={{flex: 1, backgroundColor: "transparent"}} pointerEvents="box-none">
                 <View style={styles.card}>
-                    <BusCard
-                        buses={[
-                            {
-                                id: "1",
-                                plate: "AB-123-CD",
-                                direction: "Vers le centre-ville",
-                                minutes: 5,
-                                full: false,
-                            },
-                            {
-                                id: "2",
-                                plate: "EF-456-GH",
-                                direction: "Vers la gare",
-                                minutes: 12,
-                                full: true,
-                            },
-                            {
-                                id: "3",
-                                plate: "IJ-789-KL",
-                                direction: "Vers l'université",
-                                minutes: 18,
-                                full: false,
-                            },
-                        ]}
-                    />
+                    <BusCard/>
                 </View>
             </View>
             <StatusBar style="dark"/>

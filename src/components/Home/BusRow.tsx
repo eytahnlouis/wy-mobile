@@ -1,87 +1,114 @@
-// components/BusRow.tsx
-import { View, Text, StyleSheet } from "react-native";
-import { useFonts } from "expo-font";
+import {StyleSheet, Text, View} from "react-native";
+import type {Arrival} from "../../api/arrivalsService";
+import {wy} from "../../theme/wy";
+import {formatEta} from "../../utils/eta";
 
 type BusRowProps = {
-  plate: string;
-  direction: string;
-  minutes: number;
-  full?: boolean;
+    arrival: Arrival;
+    first?: boolean;
 };
 
+/** "Ligne 1" -> "1" : le badge n'a la place que pour le numéro. */
+const shortLineName = (name: string) => name.replace(/^ligne\s+/i, "");
 
-export function BusRow({
-  plate,
-  direction,
-  minutes,
-  full = false,
-}: BusRowProps) {
-  const timeColor =
-    minutes <= 10 ? "#fff" : minutes <= 20 ? "#f59e0b" : "#f97316";
+export function BusRow({arrival, first = false}: BusRowProps) {
+    const {line_name, direction, plate, eta_seconds, full = false} = arrival;
+    const eta = formatEta(eta_seconds);
+    const label = [
+        line_name,
+        direction && `direction ${direction}`,
+        eta_seconds < 60 ? "dans moins d'une minute" : `dans ${eta}`,
+        full && "complet",
+        `plaque ${plate}`,
+    ]
+        .filter(Boolean)
+        .join(", ");
 
-  const [fontsLoaded] = useFonts({
-    "ZenDots-Regular": require("@/assets/fonts/ZenDots-Regular.ttf"), // Font pour les plaques d'immatriculation
-    "MPLUS1p-Bold": require("@/assets/fonts/MPLUS1p-Bold.ttf"), // Font pour les minutes et les directions
-  });
-
-  if (!fontsLoaded) {
-    return null;
-  }
-
-  return (
-    <View style={styles.row}>
-      <View>
-        {full && <Text style={styles.fullLabel}>PLEIN!</Text>}
-        <Text style={[styles.plate, full && styles.plateFull]}>{plate}</Text>
-        <Text style={[styles.direction, full && styles.directionFull]}>
-          {direction}
-        </Text>
-      </View>
-      <Text style={[styles.time, { color: timeColor }]}>{minutes}</Text>
-    </View>
-  );
+    return (
+        <View style={[styles.row, !first && styles.separator]} accessible accessibilityLabel={label}>
+            <View style={[styles.badge, full && styles.badgeFull]}>
+                <Text style={styles.badgeText} numberOfLines={1}>
+                    {shortLineName(line_name)}
+                </Text>
+            </View>
+            <View style={styles.info}>
+                <Text style={[styles.direction, full && styles.muted]} numberOfLines={1}>
+                    {direction ?? line_name}
+                </Text>
+                <View style={styles.details}>
+                    <Text style={styles.plate}>{plate}</Text>
+                    {full && <Text style={styles.fullPill}>Complet</Text>}
+                </View>
+            </View>
+            <Text style={[styles.eta, full && styles.muted]}>{eta}</Text>
+        </View>
+    );
 }
 
 const styles = StyleSheet.create({
-  row: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: "rgba(255,255,255,0.15)",
-  },
-  fullLabel: {
-    fontSize: 12,
-    fontWeight: "500",
-    color: "#ef4444",
-    letterSpacing: 1,
-    marginBottom: 4,
-  },
-  plate: {
-    fontSize: 22,
-    fontWeight: "500",
-    color: "#fff",
-    letterSpacing: 1,
-    fontFamily: "ZenDots-Regular",
-  },
-  plateFull: {
-    color: "rgba(255,255,255,0.4)",
-    textDecorationLine: "line-through",
-  },
-  direction: {
-    fontSize: 12,
-    color: "rgba(255,255,255,0.75)",
-    letterSpacing: 1,
-    marginTop: 4,
-    fontFamily: "MPLUS1p-Bold",
-  },
-  directionFull: {
-    color: "rgba(255,255,255,0.4)",
-  },
-  time: {
-    fontSize: 36,
-    fontWeight: "500",
-    fontFamily: "MPLUS1p-Bold",
-  },
+    row: {
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 12,
+        paddingVertical: 12,
+    },
+    separator: {
+        borderTopWidth: StyleSheet.hairlineWidth,
+        borderTopColor: "#D9D9D9",
+    },
+    badge: {
+        minWidth: 40,
+        maxWidth: 116,
+        height: 40,
+        paddingHorizontal: 8,
+        borderRadius: 10,
+        backgroundColor: wy.green,
+        alignItems: "center",
+        justifyContent: "center",
+    },
+    badgeFull: {
+        backgroundColor: "#6B6B6B",
+    },
+    badgeText: {
+        color: wy.white,
+        fontSize: 18,
+        fontFamily: "MPLUS1p-Bold",
+    },
+    info: {
+        flex: 1,
+    },
+    direction: {
+        fontSize: 16,
+        color: "#111111",
+        fontFamily: "MPLUS1p-Bold",
+    },
+    details: {
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 8,
+        marginTop: 2,
+    },
+    plate: {
+        fontSize: 11,
+        color: "#5E5E5E",
+        fontFamily: "ZenDots-Regular",
+    },
+    fullPill: {
+        fontSize: 11,
+        fontWeight: "700",
+        color: "#A3152A",
+        backgroundColor: "#FDE7EA",
+        borderRadius: 8,
+        overflow: "hidden",
+        paddingHorizontal: 8,
+        paddingVertical: 2,
+    },
+    eta: {
+        fontSize: 22,
+        color: wy.green,
+        fontFamily: "MPLUS1p-Bold",
+    },
+    muted: {
+        color: "#6B6B6B",
+    },
 });
