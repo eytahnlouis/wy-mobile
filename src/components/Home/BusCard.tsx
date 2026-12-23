@@ -156,7 +156,7 @@ const createStyles = (c: Theme) => StyleSheet.create({
         minHeight: 44,
         paddingHorizontal: 20,
         borderRadius: 22,
-        backgroundColor: wy.green,
+        backgroundColor: c.brand,
         justifyContent: "center",
     },
     retryText: {

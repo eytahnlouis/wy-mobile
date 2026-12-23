@@ -1,4 +1,5 @@
 import {StyleSheet, TouchableOpacity, View, ViewStyle} from "react-native";
+import {type Theme, useThemedStyles} from "../theme/useTheme";
 import {wy} from "../theme/wy";
 
 type HamburgerProps = {
@@ -9,6 +10,7 @@ type HamburgerProps = {
 
 /** Bouton menu rond vert de la maquette (trois barres blanches). */
 export function HamburgerButton({onPress, open = false, style}: HamburgerProps) {
+    const {styles} = useThemedStyles(createStyles);
     return (
         <TouchableOpacity
             onPress={onPress}
@@ -23,12 +25,12 @@ export function HamburgerButton({onPress, open = false, style}: HamburgerProps) 
     );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (c: Theme) => StyleSheet.create({
     button: {
         width: 72,
         height: 72,
         borderRadius: 36,
-        backgroundColor: wy.burgerGreen,
+        backgroundColor: c.burger,
         alignItems: "center",
         justifyContent: "center",
         gap: 5,

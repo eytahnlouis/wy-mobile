@@ -64,7 +64,7 @@ const createStyles = (c: Theme) => StyleSheet.create({
         height: 40,
         paddingHorizontal: 8,
         borderRadius: 10,
-        backgroundColor: wy.green,
+        backgroundColor: c.brand,
         alignItems: "center",
         justifyContent: "center",
     },

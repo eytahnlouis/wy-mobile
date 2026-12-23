@@ -62,7 +62,7 @@ const createStyles = (c: Theme) => StyleSheet.create({
         alignItems: "center",
         justifyContent: "center",
     },
-    optionChecked: {backgroundColor: wy.green},
+    optionChecked: {backgroundColor: c.brand},
     label: {fontSize: 14, fontWeight: "700", color: c.text},
     labelChecked: {color: wy.white},
 });

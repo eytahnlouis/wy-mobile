@@ -145,7 +145,7 @@ const createStyles = (c: Theme) => StyleSheet.create({
         left: 0,
         right: 0,
         height: 18,
-        backgroundColor: wy.lineGreen,
+        backgroundColor: c.line,
     },
     startStop: {
         width: CIRCLE,
