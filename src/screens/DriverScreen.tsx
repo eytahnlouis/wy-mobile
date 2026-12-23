@@ -10,7 +10,6 @@ import {DestinationPicker} from "../components/DestinationPicker";
 import {DriverControls} from "../components/DriverController";
 import {MainMenu} from "../components/MainMenu";
 import {HamburgerButton} from "../components/MenuControls";
-import {PubBanner} from "../components/ui/PubBanner";
 import {useBusStops} from "../hooks/useBusStops";
 import {useLocation} from "../hooks/useLocation";
 import {useColorScheme} from "../hooks/use-color-scheme";
@@ -109,7 +108,7 @@ export default function DriverScreen() {
 
             <MainMenu visible={menuOpen} onClose={() => setMenuOpen(false)}/>
 
-            <View style={styles.bottom} pointerEvents="box-none">
+            <SafeAreaView style={styles.bottom} edges={["bottom"]} pointerEvents="box-none">
                 <DriverControls
                     busLineId={busLineId}
                     isTracking={isTracking}
@@ -117,10 +116,7 @@ export default function DriverScreen() {
                     isFull={isFull}
                     setIsFull={setIsFull}
                 />
-                <SafeAreaView edges={["bottom"]} style={styles.pubArea}>
-                    <PubBanner variant="grey"/>
-                </SafeAreaView>
-            </View>
+            </SafeAreaView>
 
             <StatusBar style="auto"/>
         </View>
@@ -151,6 +147,5 @@ const createStyles = (c: Theme) => StyleSheet.create({
         alignItems: "center",
         justifyContent: "center",
     },
-    bottom: {position: "absolute", left: 0, right: 0, bottom: 0},
-    pubArea: {backgroundColor: c.surface},
+    bottom: {position: "absolute", left: 0, right: 0, bottom: 24},
 });

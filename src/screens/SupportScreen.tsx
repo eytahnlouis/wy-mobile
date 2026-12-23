@@ -17,7 +17,6 @@ import {Feather} from "@expo/vector-icons";
 import {login} from "../api/authService";
 import {supportService} from "../api/supportService";
 import {PillInput} from "../components/ui/PillInput";
-import {PubBanner} from "../components/ui/PubBanner";
 import {WyLogo} from "../components/ui/WyLogo";
 import {type Theme, useThemedStyles} from "../theme/useTheme";
 import {wy} from "../theme/wy";
@@ -83,7 +82,7 @@ export default function SupportScreen() {
 
     return (
         <View style={styles.screen}>
-            <SafeAreaView style={styles.flex} edges={["top"]}>
+            <SafeAreaView style={styles.flex} edges={["top", "bottom"]}>
                 <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
                     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
                         <TouchableOpacity onPress={() => router.back()} accessibilityLabel="Retour">
@@ -133,7 +132,6 @@ export default function SupportScreen() {
                     </ScrollView>
                 </KeyboardAvoidingView>
             </SafeAreaView>
-            <PubBanner variant="gradient"/>
         </View>
     );
 }

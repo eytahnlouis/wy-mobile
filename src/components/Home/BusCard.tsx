@@ -6,7 +6,6 @@ import {useNearestStops} from "../../hooks/useNearestStops";
 import {type Theme, useThemedStyles} from "../../theme/useTheme";
 import {wy} from "../../theme/wy";
 import {formatDistance} from "../../utils/geo";
-import {AdBanner} from "./AdBanner";
 import {BusRow} from "./BusRow";
 
 /** Prochains bus à l'arrêt le plus proche. */
@@ -78,7 +77,6 @@ export function BusCard() {
                 {stop && <Text style={styles.distance}>{formatDistance(stop.distanceMeters)}</Text>}
             </View>
             {renderContent()}
-            <AdBanner/>
         </View>
     );
 }

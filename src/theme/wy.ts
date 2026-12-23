@@ -6,7 +6,7 @@ export const wy = {
     pillGrey: "#D9D9D9",
     placeholder: "#696262",
     red: "#E8304B", // START / STOP
-    yellow: "#FFD700", // Enlever les pubs / Envoyer
+    yellow: "#FFD700", // Envoyer
     white: "#FFFFFF",
     offWhite: "#FFF8F8", // bouton GO!
     black: "#000000",
@@ -15,6 +15,4 @@ export const wy = {
     contactIcon: "#D46A6A",
     logoutIcon: "#5E5E5E",
     settingsIcon: "#4A7FA8",
-    gradientFrom: "#8BE04A",
-    gradientTo: "#41811F",
 };

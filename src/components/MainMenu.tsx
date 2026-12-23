@@ -14,7 +14,7 @@ type MainMenuProps = {
 };
 
 /**
- * Maquette p.5 — menu par-dessus la carte : Mon compte, Nous contacter, Enlever les pubs.
+ * Maquette p.5 — menu par-dessus la carte : Mon compte, Nous contacter.
  * Hors maquette : "Paramètres" (autorisations, suppression du compte) pour tous,
  * et "Se déconnecter" pour un conducteur connecté.
  * La carte derrière est voilée (un vrai flou demanderait le module natif expo-blur).
@@ -68,10 +68,6 @@ export function MainMenu({visible, onClose}: MainMenuProps) {
                 },
             ],
         );
-    };
-
-    const removeAds = () => {
-        Alert.alert("Enlever les pubs", "Bientôt disponible !");
     };
 
     return (
@@ -145,15 +141,4 @@ const createStyles = (c: Theme) => StyleSheet.create({
         justifyContent: "center",
     },
     itemText: {color: wy.white, fontSize: 22, fontWeight: "800"},
-    adsButton: {
-        alignSelf: "center",
-        width: "64%",
-        height: 56,
-        marginBottom: 90,
-        borderRadius: 8,
-        backgroundColor: wy.yellow,
-        alignItems: "center",
-        justifyContent: "center",
-    },
-    adsText: {fontSize: 20, fontWeight: "800", color: wy.black},
 });

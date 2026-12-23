@@ -14,7 +14,6 @@ import {useRouter} from "expo-router";
 import {Feather} from "@expo/vector-icons";
 import {login} from "../api/authService";
 import {PillInput} from "../components/ui/PillInput";
-import {PubBanner} from "../components/ui/PubBanner";
 import {WyLogo} from "../components/ui/WyLogo";
 import {type Theme, useThemedStyles} from "../theme/useTheme";
 import {wy} from "../theme/wy";
@@ -56,7 +55,7 @@ export default function LoginScreen() {
 
     return (
         <View style={styles.screen}>
-            <SafeAreaView style={styles.safe} edges={["top"]}>
+            <SafeAreaView style={styles.safe} edges={["top", "bottom"]}>
                 <KeyboardAvoidingView
                     style={styles.flex}
                     behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -107,7 +106,6 @@ export default function LoginScreen() {
                     </TouchableOpacity>
                 </KeyboardAvoidingView>
             </SafeAreaView>
-            <PubBanner variant="gradient"/>
         </View>
     );
 }
