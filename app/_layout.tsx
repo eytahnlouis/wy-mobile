@@ -3,6 +3,7 @@ import {Stack} from "expo-router";
 import {StatusBar} from "expo-status-bar";
 import {View, StyleSheet} from "react-native";
 import {useColorScheme} from "@/src/hooks/use-color-scheme";
+import {restoreLanguagePreference} from "@/src/i18n";
 import {restoreThemePreference} from "@/src/theme/themePreference";
 
 // Vert en clair, presque noir en sombre : évite un flash entre les écrans
@@ -13,10 +14,10 @@ export default function RootLayout() {
     const [ready, setReady] = useState(false);
 
     useEffect(() => {
-        restoreThemePreference().then(() => setReady(true));
+        Promise.all([restoreThemePreference(), restoreLanguagePreference()]).then(() => setReady(true));
     }, []);
 
-    // Lecture locale très courte : évite d'afficher le mauvais thème au lancement
+    // Lecture locale très courte : évite d'afficher le mauvais thème ou la mauvaise langue au lancement
     if (!ready) return null;
 
     return (

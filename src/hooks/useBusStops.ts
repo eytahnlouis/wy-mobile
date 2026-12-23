@@ -1,5 +1,6 @@
 import {useEffect, useState} from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import type {ErrorKey} from "../i18n";
 
 interface BusStop {
     id: string;
@@ -20,7 +21,7 @@ const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24h, cohérent avec le reste
 export function useBusStops(busLineId: string | null) {
     const [stops, setStops] = useState<BusLineStop[]>([]);
     const [loading, setLoading] = useState(false);
-    const [error, setError] = useState<string | null>(null);
+    const [error, setError] = useState<ErrorKey | null>(null);
 
     useEffect(() => {
         if (busLineId === null) {
@@ -65,9 +66,9 @@ export function useBusStops(busLineId: string | null) {
                 console.error("Failed to fetch bus stops:", err);
                 if (cachedEntry) {
                     setStops(cachedEntry.data);
-                    setError("Arrêts peut-être obsolètes (hors ligne)");
+                    setError("stopsStale");
                 } else {
-                    setError("Impossible de charger les arrêts");
+                    setError("stops");
                 }
             } finally {
                 setLoading(false);

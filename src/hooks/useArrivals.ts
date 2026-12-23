@@ -2,6 +2,7 @@ import {useCallback, useState} from "react";
 import {AppState} from "react-native";
 import {useFocusEffect} from "expo-router";
 import {Arrival, arrivalsService} from "../api/arrivalsService";
+import type {ErrorKey} from "../i18n";
 
 export const ARRIVALS_POLL_MS = 10_000;
 
@@ -14,7 +15,7 @@ const EMPTY: { stopId: string | null; arrivals: Arrival[] } = {stopId: null, arr
 export function useArrivals(stopId: string | null) {
     const [result, setResult] = useState<{ stopId: string | null; arrivals: Arrival[] }>(EMPTY);
     const [loading, setLoading] = useState(false);
-    const [error, setError] = useState<string | null>(null);
+    const [error, setError] = useState<ErrorKey | null>(null);
 
     useFocusEffect(
         useCallback(() => {
@@ -38,7 +39,7 @@ export function useArrivals(stopId: string | null) {
                 } catch (err) {
                     if (cancelled) return;
                     console.warn("Arrivals fetch failed:", err);
-                    setError("Impossible de récupérer les horaires.");
+                    setError("arrivals");
                 } finally {
                     if (!cancelled) setLoading(false);
                 }

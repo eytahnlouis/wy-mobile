@@ -1,9 +1,10 @@
 import {Pressable, StyleSheet, Text, View} from "react-native";
 import type {Arrival} from "../../api/arrivalsService";
+import {useMessages} from "../../i18n";
 import {type Theme, useThemedStyles} from "../../theme/useTheme";
 import {wy} from "../../theme/wy";
 import {formatEta} from "../../utils/eta";
-import {shortLineName} from "../../utils/line";
+import {lineLabel, shortLineName} from "../../utils/line";
 
 type BusRowProps = {
     arrival: Arrival;
@@ -13,14 +14,15 @@ type BusRowProps = {
 
 export function BusRow({arrival, first = false, onPress}: BusRowProps) {
     const {styles} = useThemedStyles(createStyles);
+    const t = useMessages();
     const {line_name, direction, plate, eta_seconds, full = false} = arrival;
     const eta = formatEta(eta_seconds);
     const label = [
-        line_name,
-        direction && `direction ${direction}`,
-        eta_seconds < 60 ? "dans moins d'une minute" : `dans ${eta}`,
-        full && "complet",
-        `plaque ${plate}`,
+        lineLabel(line_name, t),
+        direction && t.bus.direction(direction),
+        eta_seconds < 60 ? t.bus.inUnderAMinute : t.bus.in(eta),
+        full && t.bus.full,
+        t.bus.plate(plate),
     ]
         .filter(Boolean)
         .join(", ");
@@ -39,11 +41,11 @@ export function BusRow({arrival, first = false, onPress}: BusRowProps) {
             </View>
             <View style={styles.info}>
                 <Text style={[styles.direction, full && styles.muted]} numberOfLines={1}>
-                    {direction ?? line_name}
+                    {direction ?? lineLabel(line_name, t)}
                 </Text>
                 <View style={styles.details}>
                     <Text style={styles.plate}>{plate}</Text>
-                    {full && <Text style={styles.fullPill}>Complet</Text>}
+                    {full && <Text style={styles.fullPill}>{t.bus.full}</Text>}
                 </View>
             </View>
             <Text style={[styles.eta, full && styles.muted]}>{eta}</Text>

@@ -5,6 +5,7 @@ import {Feather} from "@expo/vector-icons";
 import {useAllStops} from "../../hooks/useAllStops";
 import {useArrivals} from "../../hooks/useArrivals";
 import {useNearestStops} from "../../hooks/useNearestStops";
+import {useMessages} from "../../i18n";
 import {type Theme, useThemedStyles} from "../../theme/useTheme";
 import {wy} from "../../theme/wy";
 import {arrivalKey} from "../../utils/departure";
@@ -18,6 +19,7 @@ const openPassenger = (bus?: string) =>
 /** Prochains bus à l'arrêt le plus proche. Toucher la carte ouvre l'écran détaillé. */
 export function BusCard() {
     const {c, styles} = useThemedStyles(createStyles);
+    const t = useMessages();
     // On n'attend pas le chargement : les horaires s'affichent d'abord en police système.
     useFonts({
         "ZenDots-Regular": require("@/assets/fonts/ZenDots-Regular.ttf"),
@@ -36,31 +38,31 @@ export function BusCard() {
             if (locError) {
                 return (
                     <View style={styles.state}>
-                        <Text style={styles.message}>{locError}</Text>
+                        <Text style={styles.message}>{t.errors[locError]}</Text>
                         <TouchableOpacity
                             onPress={refresh}
                             style={styles.retry}
                             accessibilityRole="button"
                         >
-                            <Text style={styles.retryText}>Réessayer</Text>
+                            <Text style={styles.retryText}>{t.common.retry}</Text>
                         </TouchableOpacity>
                     </View>
                 );
             }
             // Des arrêts mais pas encore le plus proche : la position est en cours de calcul.
             if (stopsLoading || stops.length > 0) return <Loader/>;
-            return <Message text={stopsError ?? "Aucun arrêt trouvé."}/>;
+            return <Message text={stopsError ? t.errors[stopsError] : t.home.noStop}/>;
         }
 
         if (arrivals.length === 0) {
             if (arrivalsLoading) return <Loader/>;
-            return <Message text={arrivalsError ?? "Aucun bus en approche."}/>;
+            return <Message text={arrivalsError ? t.errors[arrivalsError] : t.home.noBus}/>;
         }
 
         return (
             <>
                 {arrivalsError && (
-                    <Text style={styles.stale}>Connexion perdue, horaires peut-être dépassés.</Text>
+                    <Text style={styles.stale}>{t.home.stale}</Text>
                 )}
                 <ScrollView style={styles.list}>
                     {arrivals.map((arrival, i) => (
@@ -83,10 +85,10 @@ export function BusCard() {
                 style={styles.header}
                 onPress={() => openPassenger()}
                 accessibilityRole="button"
-                accessibilityLabel={stop ? `Prochains bus à ${stop.name}` : "Prochains bus"}
+                accessibilityLabel={stop ? t.home.titleAt(stop.name) : t.home.title}
             >
                 <Text style={styles.title} numberOfLines={1}>
-                    {stop?.name ?? "Prochains bus"}
+                    {stop?.name ?? t.home.title}
                 </Text>
                 {stop && <Text style={styles.distance}>{formatDistance(stop.distanceMeters)}</Text>}
                 <Feather name="chevron-right" size={22} color={c.cardMuted} style={styles.chevron}/>
@@ -98,9 +100,10 @@ export function BusCard() {
 
 function Loader() {
     const {c, styles} = useThemedStyles(createStyles);
+    const t = useMessages();
     return (
         <View style={styles.state}>
-            <ActivityIndicator color={c.accent} accessibilityLabel="Chargement des horaires"/>
+            <ActivityIndicator color={c.accent} accessibilityLabel={t.home.loading}/>
         </View>
     );
 }

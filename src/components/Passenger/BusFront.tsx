@@ -1,5 +1,6 @@
 import {StyleSheet, Text, View} from "react-native";
 import type {Arrival} from "../../api/arrivalsService";
+import {useMessages} from "../../i18n";
 import {shortLineName} from "../../utils/line";
 
 export const BUS_WIDTH = 150;
@@ -12,8 +13,9 @@ type BusFrontProps = {
 
 /** Un bus vu de face. Les infos sont là où elles sont en vrai : girouette et plaque. */
 export function BusFront({arrival, night}: BusFrontProps) {
+    const t = useMessages();
     const {line_name, direction, plate, full = false} = arrival;
-    const destination = full ? "COMPLET" : direction;
+    const destination = full ? t.bus.fullSign : direction;
     const body = full ? "#747A70" : night ? "#3B7420" : "#41811F";
 
     return (

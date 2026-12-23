@@ -15,12 +15,14 @@ import {Feather} from "@expo/vector-icons";
 import {login} from "../api/authService";
 import {PillInput} from "../components/ui/PillInput";
 import {WyLogo} from "../components/ui/WyLogo";
+import {useMessages} from "../i18n";
 import {type Theme, useThemedStyles} from "../theme/useTheme";
 import {wy} from "../theme/wy";
 
 /** Maquette p.4 — Connexion (conducteurs uniquement : les passagers n'ont pas de compte). */
 export default function LoginScreen() {
     const {styles} = useThemedStyles(createStyles);
+    const t = useMessages();
     const router = useRouter();
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -28,7 +30,7 @@ export default function LoginScreen() {
 
     const handleLogin = async () => {
         if (!email.trim() || !password) {
-            Alert.alert("Erreur", "Veuillez remplir tous les champs.");
+            Alert.alert(t.common.error, t.login.missingFields);
             return;
         }
         setLoading(true);
@@ -36,7 +38,7 @@ export default function LoginScreen() {
             await login.login({email: email.trim(), password});
             router.replace("/driver");
         } catch {
-            Alert.alert("Erreur de connexion", "Veuillez vérifier vos identifiants et réessayer.");
+            Alert.alert(t.login.failed, t.login.failedDetail);
         } finally {
             setLoading(false);
         }
@@ -44,11 +46,11 @@ export default function LoginScreen() {
 
     const handleForgotPassword = () => {
         Alert.alert(
-            "Mot de passe oublié",
-            "Écrivez-nous depuis « Nous contacter » avec l'adresse mail de votre compte, nous vous aiderons à le réinitialiser.",
+            t.login.forgot,
+            t.login.forgotDetail,
             [
-                {text: "Annuler", style: "cancel"},
-                {text: "Nous contacter", onPress: () => router.push("/support")},
+                {text: t.common.cancel, style: "cancel"},
+                {text: t.common.contactUs, onPress: () => router.push("/support")},
             ],
         );
     };
@@ -61,11 +63,11 @@ export default function LoginScreen() {
                     behavior={Platform.OS === "ios" ? "padding" : undefined}
                 >
                     <WyLogo style={styles.logo}/>
-                    <Text style={styles.title}>Connexion</Text>
+                    <Text style={styles.title}>{t.login.title}</Text>
 
                     <View style={styles.form}>
                         <PillInput
-                            placeholder="Adresse mail:"
+                            placeholder={t.common.email}
                             value={email}
                             onChangeText={setEmail}
                             autoCapitalize="none"
@@ -77,7 +79,7 @@ export default function LoginScreen() {
                         />
                         <View style={styles.passwordBlock}>
                             <PillInput
-                                placeholder="Mot de passe:"
+                                placeholder={t.common.password}
                                 value={password}
                                 onChangeText={setPassword}
                                 secureTextEntry
@@ -87,7 +89,7 @@ export default function LoginScreen() {
                                 onSubmitEditing={handleLogin}
                             />
                             <TouchableOpacity onPress={handleForgotPassword} hitSlop={8}>
-                                <Text style={styles.forgot}>Mot de passe oublié</Text>
+                                <Text style={styles.forgot}>{t.login.forgot}</Text>
                             </TouchableOpacity>
                         </View>
                     </View>
@@ -96,13 +98,13 @@ export default function LoginScreen() {
                         style={[styles.goButton, loading && styles.disabled]}
                         onPress={handleLogin}
                         disabled={loading}
-                        accessibilityLabel="Se connecter"
+                        accessibilityLabel={t.login.submit}
                     >
                         {loading ? <ActivityIndicator color={wy.black}/> : <Feather name="arrow-right" size={40} color={wy.black}/>}
                     </TouchableOpacity>
 
                     <TouchableOpacity onPress={() => router.push("/register")} hitSlop={8}>
-                        <Text style={styles.registerLink}>Pas encore de compte conducteur ? S&apos;inscrire</Text>
+                        <Text style={styles.registerLink}>{t.login.register}</Text>
                     </TouchableOpacity>
                 </KeyboardAvoidingView>
             </SafeAreaView>

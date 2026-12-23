@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "wy@ a besoin de votre position pour afficher les bus à proximité.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "wy@ a besoin de votre position pour afficher les bus à proximité."
+  }
+}

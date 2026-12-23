@@ -18,6 +18,7 @@ import {login} from "../api/authService";
 import {supportService} from "../api/supportService";
 import {PillInput} from "../components/ui/PillInput";
 import {WyLogo} from "../components/ui/WyLogo";
+import {useMessages} from "../i18n";
 import {type Theme, useThemedStyles} from "../theme/useTheme";
 import {wy} from "../theme/wy";
 
@@ -36,6 +37,7 @@ function subjectFrom(message: string) {
  */
 export default function SupportScreen() {
     const {styles} = useThemedStyles(createStyles);
+    const t = useMessages();
     const router = useRouter();
     const [message, setMessage] = useState("");
     const [email, setEmail] = useState("");
@@ -48,11 +50,11 @@ export default function SupportScreen() {
 
     const handleSend = async () => {
         if (!message.trim()) {
-            Alert.alert("Erreur", "Expliquez-nous votre problème avant d'envoyer.");
+            Alert.alert(t.common.error, t.support.messageRequired);
             return;
         }
         if (!isLoggedIn && !EMAIL_RE.test(email.trim())) {
-            Alert.alert("Erreur", "Indiquez une adresse mail valide pour que nous puissions vous répondre.");
+            Alert.alert(t.common.error, t.support.emailRequired);
             return;
         }
 
@@ -63,17 +65,17 @@ export default function SupportScreen() {
                 description: message.trim(),
                 contact_email: isLoggedIn ? undefined : email.trim(),
             });
-            Alert.alert("Message envoyé", "Merci ! Nous vous répondrons rapidement.", [
+            Alert.alert(t.support.sent, t.support.sentDetail, [
                 {text: "OK", onPress: () => router.back()},
             ]);
             setMessage("");
         } catch (error: any) {
             const status = error?.response?.status;
             Alert.alert(
-                "Erreur",
+                t.common.error,
                 status === 429
-                    ? "Trop de messages envoyés. Réessayez dans une minute."
-                    : "Impossible d'envoyer le message. Veuillez réessayer.",
+                    ? t.support.tooMany
+                    : t.support.failed,
             );
         } finally {
             setLoading(false);
@@ -85,15 +87,15 @@ export default function SupportScreen() {
             <SafeAreaView style={styles.flex} edges={["top", "bottom"]}>
                 <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
                     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-                        <TouchableOpacity onPress={() => router.back()} accessibilityLabel="Retour">
+                        <TouchableOpacity onPress={() => router.back()} accessibilityLabel={t.common.back}>
                             <WyLogo style={styles.logo}/>
                         </TouchableOpacity>
-                        <Text style={styles.title}>Nous contacter</Text>
+                        <Text style={styles.title}>{t.common.contactUs}</Text>
 
                         {!isLoggedIn && (
                             <PillInput
                                 containerStyle={styles.email}
-                                placeholder="Adresse mail:"
+                                placeholder={t.common.email}
                                 value={email}
                                 onChangeText={setEmail}
                                 autoCapitalize="none"
@@ -104,14 +106,14 @@ export default function SupportScreen() {
                         )}
 
                         <View style={styles.messageBox}>
-                            <Text style={styles.messageLabel}>Expliquez-nous votre problème :</Text>
+                            <Text style={styles.messageLabel}>{t.support.messageLabel}</Text>
                             <TextInput
                                 style={styles.messageInput}
                                 value={message}
                                 onChangeText={setMessage}
                                 multiline
                                 textAlignVertical="top"
-                                accessibilityLabel="Expliquez-nous votre problème"
+                                accessibilityLabel={t.support.messageLabel}
                             />
                         </View>
 
@@ -124,7 +126,7 @@ export default function SupportScreen() {
                                 <ActivityIndicator color={wy.black}/>
                             ) : (
                                 <>
-                                    <Text style={styles.sendText}>Envoyer</Text>
+                                    <Text style={styles.sendText}>{t.support.send}</Text>
                                     <Feather name="arrow-right" size={22} color={wy.black}/>
                                 </>
                             )}

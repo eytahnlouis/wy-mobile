@@ -1,4 +1,5 @@
 import type {Arrival} from "../api/arrivalsService";
+import type {Messages} from "../i18n";
 
 const WALK_METERS_PER_MIN = 80;
 const DETOUR = 1.3; // la distance connue est à vol d'oiseau, les rues sont plus longues
@@ -20,11 +21,11 @@ export function bestArrival(arrivals: Arrival[], walk: number): Arrival | undefi
 }
 
 /** La réponse à "je pars quand ?". */
-export function departureAdvice(arrival: Arrival, walk: number): string {
-    if (arrival.full) return "Ce bus est complet";
+export function departureAdvice(arrival: Arrival, walk: number, {passenger: t}: Messages): string {
+    if (arrival.full) return t.busIsFull;
     const spare = arrival.eta_seconds / 60 - walk;
-    if (spare < 0) return "Trop juste pour celui-ci";
-    if (walk === 0) return arrival.eta_seconds < 60 ? "Il arrive !" : "Tu y es, il arrive";
-    if (spare < 1) return "Pars maintenant";
-    return `Pars dans ${Math.floor(spare)} min`;
+    if (spare < 0) return t.tooLate;
+    if (walk === 0) return arrival.eta_seconds < 60 ? t.arriving : t.coming;
+    if (spare < 1) return t.leaveNow;
+    return t.leaveIn(Math.floor(spare));
 }

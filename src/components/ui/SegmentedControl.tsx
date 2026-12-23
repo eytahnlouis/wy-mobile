@@ -1,32 +1,27 @@
-import {useState} from "react";
 import {StyleSheet, Text, TouchableOpacity, View} from "react-native";
-import {getThemePreference, setThemePreference, type ThemePreference} from "../theme/themePreference";
-import {type Theme, useThemedStyles} from "../theme/useTheme";
-import {wy} from "../theme/wy";
+import {type Theme, useThemedStyles} from "@/src/theme/useTheme";
+import {wy} from "@/src/theme/wy";
 
-const OPTIONS: { value: ThemePreference; label: string }[] = [
-    {value: "auto", label: "Automatique"},
-    {value: "light", label: "Clair"},
-    {value: "dark", label: "Sombre"},
-];
+type SegmentedControlProps<T extends string> = {
+    label: string;
+    options: { value: T; label: string }[];
+    value: T;
+    onChange: (value: T) => void;
+};
 
-/** Choix de l'apparence : suivre le téléphone, ou forcer clair / sombre. */
-export function ThemeSelector() {
+/** Choix unique parmi quelques options, dans une pilule. */
+export function SegmentedControl<T extends string>({label, options, value, onChange}: SegmentedControlProps<T>) {
     const {styles} = useThemedStyles(createStyles);
-    const [selected, setSelected] = useState(getThemePreference);
 
     return (
-        <View style={styles.container} accessibilityRole="radiogroup" accessibilityLabel="Apparence">
-            {OPTIONS.map(({value, label}) => {
-                const checked = value === selected;
+        <View style={styles.container} accessibilityRole="radiogroup" accessibilityLabel={label}>
+            {options.map((option) => {
+                const checked = option.value === value;
                 return (
                     <TouchableOpacity
-                        key={value}
+                        key={option.value}
                         style={[styles.option, checked && styles.optionChecked]}
-                        onPress={() => {
-                            setSelected(value);
-                            setThemePreference(value);
-                        }}
+                        onPress={() => onChange(option.value)}
                         accessibilityRole="radio"
                         accessibilityState={{checked}}
                     >
@@ -35,7 +30,7 @@ export function ThemeSelector() {
                             numberOfLines={1}
                             adjustsFontSizeToFit
                         >
-                            {label}
+                            {option.label}
                         </Text>
                     </TouchableOpacity>
                 );

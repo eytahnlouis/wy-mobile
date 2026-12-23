@@ -3,6 +3,7 @@ import {StyleSheet, Text, TextInput, TouchableOpacity, View} from "react-native"
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {Feather} from "@expo/vector-icons";
 import {BusLine, useBusLines} from "../hooks/useBusLines";
+import {useMessages} from "../i18n";
 import {type Theme, useThemedStyles} from "../theme/useTheme";
 
 const RECENTS_KEY = "recent_destinations";
@@ -28,6 +29,7 @@ type DestinationPickerProps = {
  */
 export function DestinationPicker({selectedLineId, onSelect, disabled = false, open, onOpenChange}: DestinationPickerProps) {
     const {c, styles} = useThemedStyles(createStyles);
+    const t = useMessages();
     const {lines, loading, error} = useBusLines();
     const setOpen = onOpenChange;
     const [query, setQuery] = useState("");
@@ -45,7 +47,7 @@ export function DestinationPicker({selectedLineId, onSelect, disabled = false, o
         const q = normalize(query);
         if (q) {
             return {
-                title: "Lignes",
+                title: t.driver.lines,
                 items: lines.filter((l) => normalize(l.name).includes(q)).slice(0, MAX_RESULTS),
             };
         }
@@ -53,9 +55,9 @@ export function DestinationPicker({selectedLineId, onSelect, disabled = false, o
             .map((id) => lines.find((l) => l.id === id))
             .filter((l): l is BusLine => !!l);
         return recents.length
-            ? {title: "Destinations récentes", items: recents}
-            : {title: "Lignes", items: lines.slice(0, MAX_RESULTS)};
-    }, [query, lines, recentIds]);
+            ? {title: t.driver.recentDestinations, items: recents}
+            : {title: t.driver.lines, items: lines.slice(0, MAX_RESULTS)};
+    }, [query, lines, recentIds, t]);
 
     const choose = (line: BusLine) => {
         const next = [line.id, ...recentIds.filter((id) => id !== line.id)].slice(0, MAX_RECENTS);
@@ -72,10 +74,10 @@ export function DestinationPicker({selectedLineId, onSelect, disabled = false, o
                 style={[styles.pill, disabled && styles.locked]}
                 onPress={() => setOpen(true)}
                 disabled={disabled || loading}
-                accessibilityLabel="Choisir la destination"
+                accessibilityLabel={t.driver.chooseDestination}
             >
                 <Text style={styles.pillText} numberOfLines={1}>
-                    {loading ? "Chargement…" : selectedLine ? selectedLine.name : "Destination"}
+                    {loading ? t.driver.loading : selectedLine ? selectedLine.name : t.driver.destination}
                 </Text>
                 <Feather name="arrow-up" size={24} color={c.text}/>
             </TouchableOpacity>
@@ -90,7 +92,7 @@ export function DestinationPicker({selectedLineId, onSelect, disabled = false, o
                     onChangeText={setQuery}
                     autoFocus
                     autoCorrect={false}
-                    placeholder="Destination"
+                    placeholder={t.driver.destination}
                     placeholderTextColor={c.textMuted}
                     returnKeyType="search"
                     onSubmitEditing={() => items[0] && choose(items[0])}
@@ -101,7 +103,7 @@ export function DestinationPicker({selectedLineId, onSelect, disabled = false, o
                         <Text style={styles.itemText} numberOfLines={1}>{line.name}</Text>
                     </TouchableOpacity>
                 ))}
-                {!items.length && <Text style={styles.empty}>{error ?? "Aucune ligne trouvée"}</Text>}
+                {!items.length && <Text style={styles.empty}>{error ? t.errors[error] : t.driver.noLine}</Text>}
         </View>
     );
 }

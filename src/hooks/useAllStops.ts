@@ -2,6 +2,7 @@ import {useEffect, useState} from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {MOCK_STOPS, USE_MOCK_ARRIVALS} from "../api/arrivalsService";
 import type {StopPoint} from "../utils/geo";
+import type {ErrorKey} from "../i18n";
 
 const CACHE_KEY = "allstops_cache";
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24h, cohérent avec useBusStops
@@ -14,7 +15,7 @@ const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24h, cohérent avec useBusStops
 export function useAllStops() {
     const [stops, setStops] = useState<StopPoint[]>(USE_MOCK_ARRIVALS ? MOCK_STOPS : []);
     const [loading, setLoading] = useState(!USE_MOCK_ARRIVALS);
-    const [error, setError] = useState<string | null>(null);
+    const [error, setError] = useState<ErrorKey | null>(null);
 
     useEffect(() => {
         if (USE_MOCK_ARRIVALS) return;
@@ -57,9 +58,9 @@ export function useAllStops() {
                 console.error("Failed to fetch stops:", err);
                 if (cached) {
                     setStops(cached.data);
-                    setError("Arrêts peut-être obsolètes (hors ligne)");
+                    setError("stopsStale");
                 } else {
-                    setError("Impossible de charger les arrêts");
+                    setError("stops");
                 }
             } finally {
                 setLoading(false);

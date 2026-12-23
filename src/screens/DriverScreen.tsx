@@ -14,6 +14,7 @@ import {useBusStops} from "../hooks/useBusStops";
 import {useLocation} from "../hooks/useLocation";
 import {useColorScheme} from "../hooks/use-color-scheme";
 import {dayMapStyle, nightMapStyle} from "../theme/mapStyle";
+import {useMessages} from "../i18n";
 import {type Theme, useThemedStyles} from "../theme/useTheme";
 import {wy} from "../theme/wy";
 
@@ -23,6 +24,7 @@ import {wy} from "../theme/wy";
 export default function DriverScreen() {
     const scheme = useColorScheme();
     const {c, styles} = useThemedStyles(createStyles);
+    const t = useMessages();
     const router = useRouter();
     const mapRef = useRef<MapView>(null);
     const {location} = useLocation();
@@ -101,7 +103,7 @@ export default function DriverScreen() {
             {/* Même position que sur l'accueil (maquette p.5), le bouton de localisation juste dessous */}
             <SafeAreaView style={styles.rightColumn} edges={["top"]} pointerEvents="box-none">
                 <HamburgerButton onPress={() => setMenuOpen(true)}/>
-                <TouchableOpacity style={styles.locate} onPress={() => recenter()} accessibilityLabel="Me localiser">
+                <TouchableOpacity style={styles.locate} onPress={() => recenter()} accessibilityLabel={t.driver.locateMe}>
                     <Feather name="navigation" size={26} color={c.text}/>
                 </TouchableOpacity>
             </SafeAreaView>

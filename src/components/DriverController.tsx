@@ -2,6 +2,7 @@ import React, {useCallback, useEffect, useRef} from "react";
 import {Alert, StyleSheet, Text, TouchableOpacity, View} from "react-native";
 import * as Location from "expo-location";
 import useTracking, {TrackingMessage} from "../hooks/useTracking";
+import {type Messages, useMessages} from "../i18n";
 import {type Theme, useThemedStyles} from "../theme/useTheme";
 import {wy} from "../theme/wy";
 
@@ -14,26 +15,29 @@ interface DriverControlsProps {
     busLineId: string | null;
 }
 
-const SERVER_ERRORS: Record<string, string> = {
-    authentication_required: "Votre session a expiré. Reconnectez-vous pour partager votre position.",
-    forbidden: "Votre compte n'est pas encore validé comme conducteur.",
-    region_denied: "Cette ligne n'est pas dans votre région.",
-};
+type ServerErrorCode = keyof Messages["driver"]["serverErrors"];
 
 /** Maquette p.2 / p.8 — bouton PLEIN, barre verte et bouton START / STOP. */
 export const DriverControls = ({isTracking, setIsTracking, isFull, setIsFull, busLineId}: DriverControlsProps) => {
     const {styles} = useThemedStyles(createStyles);
+    const t = useMessages();
     const lastCoords = useRef<{ latitude: number; longitude: number } | null>(null);
     const isFullRef = useRef(isFull);
+    // Lu dans le suivi GPS, qui ne doit pas redémarrer au changement de langue
+    const tRef = useRef(t);
+    useEffect(() => {
+        tRef.current = t;
+    }, [t]);
 
     const handleMessage = useCallback(
         (msg: TrackingMessage) => {
-            if (msg.type === "error" && SERVER_ERRORS[msg.code]) {
+            const text = msg.type === "error" && t.driver.serverErrors[msg.code as ServerErrorCode];
+            if (text) {
                 setIsTracking(false);
-                Alert.alert("Partage interrompu", SERVER_ERRORS[msg.code]);
+                Alert.alert(t.driver.sharingStopped, text);
             }
         },
-        [setIsTracking],
+        [setIsTracking, t],
     );
 
     const {sendLocation, isConnected} = useTracking({busLineId, onBusUpdate: handleMessage});
@@ -47,7 +51,7 @@ export const DriverControls = ({isTracking, setIsTracking, isFull, setIsFull, bu
         (async () => {
             const {status} = await Location.requestForegroundPermissionsAsync();
             if (status !== "granted") {
-                Alert.alert("Localisation refusée", "Autorisez la localisation pour démarrer le trajet.");
+                Alert.alert(tRef.current.driver.locationDenied, tRef.current.driver.locationDeniedDetail);
                 setIsTracking(false);
                 return;
             }
@@ -78,7 +82,7 @@ export const DriverControls = ({isTracking, setIsTracking, isFull, setIsFull, bu
 
     const toggleTracking = () => {
         if (!busLineId) {
-            Alert.alert("Destination", "Choisissez d'abord votre destination.");
+            Alert.alert(t.driver.destination, t.driver.chooseDestinationFirst);
             return;
         }
         setIsTracking(!isTracking);
@@ -92,7 +96,7 @@ export const DriverControls = ({isTracking, setIsTracking, isFull, setIsFull, bu
                 accessibilityRole="switch"
                 accessibilityState={{checked: isFull}}
             >
-                <Text style={[styles.fullText, isFull && styles.fullTextActive]}>PLEIN</Text>
+                <Text style={[styles.fullText, isFull && styles.fullTextActive]}>{t.driver.full}</Text>
             </TouchableOpacity>
 
             <View style={styles.barRow} pointerEvents="box-none">
@@ -106,7 +110,7 @@ export const DriverControls = ({isTracking, setIsTracking, isFull, setIsFull, bu
                 </TouchableOpacity>
             </View>
 
-            {isTracking && !isConnected && <Text style={styles.offline}>Connexion au serveur…</Text>}
+            {isTracking && !isConnected && <Text style={styles.offline}>{t.driver.connecting}</Text>}
         </View>
     );
 };

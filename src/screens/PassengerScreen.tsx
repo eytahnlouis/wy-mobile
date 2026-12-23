@@ -10,11 +10,12 @@ import {useAllStops} from "../hooks/useAllStops";
 import {useArrivals} from "../hooks/useArrivals";
 import {useColorScheme} from "../hooks/use-color-scheme";
 import {useNearestStops} from "../hooks/useNearestStops";
+import {useMessages} from "../i18n";
 import {type Theme, useThemedStyles} from "../theme/useTheme";
 import {arrivalKey, bestArrival, departureAdvice, walkMinutes} from "../utils/departure";
 import {formatEta} from "../utils/eta";
 import {formatDistance} from "../utils/geo";
-import {shortLineName} from "../utils/line";
+import {lineLabel, shortLineName} from "../utils/line";
 
 /** Prochains bus : la rue vue depuis l'arrêt, et la réponse à "je pars quand ?". */
 export default function PassengerScreen() {
@@ -23,6 +24,7 @@ export default function PassengerScreen() {
         "MPLUS1p-Bold": require("@/assets/fonts/MPLUS1p-Bold.ttf"),
     });
     const {c, styles} = useThemedStyles(createStyles);
+    const t = useMessages();
     const night = useColorScheme() === "dark";
 
     const {stops, loading: stopsLoading, error: stopsError} = useAllStops();
@@ -46,23 +48,27 @@ export default function PassengerScreen() {
     const problem = stop ? arrivalsError : (locError ?? stopsError);
 
     const renderAnswer = () => {
-        if (loading) return <ActivityIndicator style={styles.loader} color={c.accent} accessibilityLabel="Chargement"/>;
+        if (loading) return <ActivityIndicator style={styles.loader} color={c.accent} accessibilityLabel={t.common.loading}/>;
         if (!bus) {
             return (
                 <Text style={styles.headline}>
-                    {problem ?? (stop ? "La rue est vide, aucun bus en approche" : "Aucun arrêt trouvé")}
+                    {problem ? t.errors[problem] : stop ? t.passenger.emptyStreet : t.passenger.noStop}
                 </Text>
             );
         }
         return (
             <View accessibilityLiveRegion="polite">
-                <Text style={styles.headline}>{departureAdvice(bus, walk)}</Text>
+                <Text style={styles.headline}>{departureAdvice(bus, walk, t)}</Text>
                 <Text style={styles.detail}>
-                    {bus.line_name}
-                    {bus.direction ? ` vers ${bus.direction}` : ""}
-                    {bus.eta_seconds < 60 ? ", passe dans moins d'une minute" : `, passe dans ${formatEta(bus.eta_seconds)}`}
+                    {bus.direction
+                        ? t.passenger.busTo(lineLabel(bus.line_name, t), bus.direction)
+                        : lineLabel(bus.line_name, t)}
+                    {", "}
+                    {bus.eta_seconds < 60
+                        ? t.passenger.passesInUnderAMinute
+                        : t.passenger.passesIn(formatEta(bus.eta_seconds))}
                 </Text>
-                {problem && <Text style={styles.stale}>Connexion perdue, horaires peut-être dépassés.</Text>}
+                {problem && <Text style={styles.stale}>{t.home.stale}</Text>}
             </View>
         );
     };
@@ -75,17 +81,17 @@ export default function PassengerScreen() {
                         style={styles.iconButton}
                         onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)"))}
                         accessibilityRole="button"
-                        accessibilityLabel="Retour"
+                        accessibilityLabel={t.common.back}
                     >
                         <Feather name="arrow-left" size={24} color={c.cardText}/>
                     </TouchableOpacity>
                     <View style={styles.stopInfo}>
                         <Text style={styles.stopName} numberOfLines={2} accessibilityRole="header">
-                            {stop?.name ?? "Prochains bus"}
+                            {stop?.name ?? t.home.title}
                         </Text>
                         {stop && (
                             <Text style={styles.walk}>
-                                {walk === 0 ? "Tu es à l'arrêt" : `Environ ${walk} min à pied`}
+                                {walk === 0 ? t.passenger.atStop : t.passenger.walk(walk)}
                             </Text>
                         )}
                     </View>
@@ -97,7 +103,7 @@ export default function PassengerScreen() {
                         }}
                         disabled={locLoading}
                         accessibilityRole="button"
-                        accessibilityLabel="Actualiser ma position"
+                        accessibilityLabel={t.passenger.refreshPosition}
                     >
                         <Feather name="navigation" size={22} color={c.cardText}/>
                     </TouchableOpacity>
@@ -129,18 +135,18 @@ export default function PassengerScreen() {
                                             accessibilityRole="radio"
                                             accessibilityState={{checked: selected}}
                                             accessibilityLabel={[
-                                                a.line_name,
-                                                a.direction && `direction ${a.direction}`,
+                                                lineLabel(a.line_name, t),
+                                                a.direction && t.bus.direction(a.direction),
                                                 formatEta(a.eta_seconds),
-                                                a.full && "complet",
-                                                `plaque ${a.plate}`,
+                                                a.full && t.bus.full,
+                                                t.bus.plate(a.plate),
                                             ].filter(Boolean).join(", ")}
                                         >
                                             <Text style={[styles.busLine, selected && styles.busTextSelected]}>
                                                 {shortLineName(a.line_name)}
                                             </Text>
                                             <Text style={[styles.busEta, selected && styles.busTextSelected]}>
-                                                {a.full ? "Complet" : formatEta(a.eta_seconds)}
+                                                {a.full ? t.bus.full : formatEta(a.eta_seconds)}
                                             </Text>
                                         </TouchableOpacity>
                                     );
@@ -151,13 +157,13 @@ export default function PassengerScreen() {
 
                     {!stop && locError && (
                         <TouchableOpacity style={styles.retry} onPress={refresh} accessibilityRole="button">
-                            <Text style={styles.retryText}>Réessayer</Text>
+                            <Text style={styles.retryText}>{t.common.retry}</Text>
                         </TouchableOpacity>
                     )}
 
                     {otherStops.length > 0 && (
                         <View style={styles.others}>
-                            <Text style={styles.othersTitle}>Voir la rue depuis un autre arrêt</Text>
+                            <Text style={styles.othersTitle}>{t.passenger.otherStops}</Text>
                             {otherStops.map((s) => (
                                 <TouchableOpacity
                                     key={s.stop_id}

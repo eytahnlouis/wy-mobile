@@ -5,6 +5,7 @@ import {usePathname, useRouter} from "expo-router";
 import {FontAwesome} from "@expo/vector-icons";
 import {login} from "../api/authService";
 import {HamburgerButton} from "./MenuControls";
+import {useMessages} from "../i18n";
 import {type Theme, useThemedStyles} from "../theme/useTheme";
 import {wy} from "../theme/wy";
 
@@ -21,6 +22,7 @@ type MainMenuProps = {
  */
 export function MainMenu({visible, onClose}: MainMenuProps) {
     const {styles} = useThemedStyles(createStyles);
+    const t = useMessages();
     const router = useRouter();
     const pathname = usePathname();
     // Dans un Modal iOS, SafeAreaView ne reçoit pas les marges de l'écran : on les applique à la main,
@@ -48,14 +50,14 @@ export function MainMenu({visible, onClose}: MainMenuProps) {
 
     const logout = () => {
         Alert.alert(
-            "Se déconnecter",
+            t.menu.logout,
             pathname === "/driver"
-                ? "Le partage de votre position s'arrêtera. Voulez-vous vous déconnecter ?"
-                : "Voulez-vous vous déconnecter ?",
+                ? t.menu.logoutConfirmDriving
+                : t.menu.logoutConfirm,
             [
-                {text: "Annuler", style: "cancel"},
+                {text: t.common.cancel, style: "cancel"},
                 {
-                    text: "Se déconnecter",
+                    text: t.menu.logout,
                     style: "destructive",
                     onPress: async () => {
                         await login.logout();
@@ -81,21 +83,21 @@ export function MainMenu({visible, onClose}: MainMenuProps) {
                             <View style={[styles.icon, {backgroundColor: wy.accountIcon}]}>
                                 <FontAwesome name="user" size={26} color={wy.white}/>
                             </View>
-                            <Text style={styles.itemText}>Mon compte</Text>
+                            <Text style={styles.itemText}>{t.menu.account}</Text>
                         </TouchableOpacity>
 
                         <TouchableOpacity style={styles.item} onPress={() => go("/support")}>
                             <View style={[styles.icon, {backgroundColor: wy.contactIcon}]}>
                                 <FontAwesome name="question" size={24} color={wy.white}/>
                             </View>
-                            <Text style={styles.itemText}>Nous contacter</Text>
+                            <Text style={styles.itemText}>{t.common.contactUs}</Text>
                         </TouchableOpacity>
 
                         <TouchableOpacity style={styles.item} onPress={() => go("/settings")}>
                             <View style={[styles.icon, {backgroundColor: wy.settingsIcon}]}>
                                 <FontAwesome name="cog" size={26} color={wy.white}/>
                             </View>
-                            <Text style={styles.itemText}>Paramètres</Text>
+                            <Text style={styles.itemText}>{t.menu.settings}</Text>
                         </TouchableOpacity>
 
                         {isLoggedIn && (
@@ -103,7 +105,7 @@ export function MainMenu({visible, onClose}: MainMenuProps) {
                                 <View style={[styles.icon, {backgroundColor: wy.logoutIcon}]}>
                                     <FontAwesome name="sign-out" size={24} color={wy.white}/>
                                 </View>
-                                <Text style={styles.itemText}>Se déconnecter</Text>
+                                <Text style={styles.itemText}>{t.menu.logout}</Text>
                             </TouchableOpacity>
                         )}
                     </View>

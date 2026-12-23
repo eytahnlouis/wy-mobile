@@ -1,4 +1,5 @@
 import {StyleSheet, TouchableOpacity, View, ViewStyle} from "react-native";
+import {useMessages} from "../i18n";
 import {type Theme, useThemedStyles} from "../theme/useTheme";
 import {wy} from "../theme/wy";
 
@@ -11,12 +12,13 @@ type HamburgerProps = {
 /** Bouton menu rond vert de la maquette (trois barres blanches). */
 export function HamburgerButton({onPress, open = false, style}: HamburgerProps) {
     const {styles} = useThemedStyles(createStyles);
+    const t = useMessages();
     return (
         <TouchableOpacity
             onPress={onPress}
             style={[styles.button, style]}
             accessibilityRole="button"
-            accessibilityLabel={open ? "Fermer le menu" : "Ouvrir le menu"}
+            accessibilityLabel={open ? t.menu.close : t.menu.open}
         >
             <View style={styles.line}/>
             <View style={styles.line}/>

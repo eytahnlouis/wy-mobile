@@ -14,24 +14,25 @@ import {useRouter} from "expo-router";
 import {login} from "../api/authService";
 import {PillInput} from "../components/ui/PillInput";
 import {WyLogo} from "../components/ui/WyLogo";
+import {type Messages, useMessages} from "../i18n";
 import {type Theme, useThemedStyles} from "../theme/useTheme";
 import {wy} from "../theme/wy";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** Transforme les erreurs DRF ({champ: [messages]}) en un texte lisible. */
-function formatApiErrors(data: unknown): string {
-    if (!data || typeof data !== "object") return "Veuillez réessayer.";
+function formatApiErrors(data: unknown, t: Messages): string {
+    if (!data || typeof data !== "object") return t.register.tryAgain;
     const labels: Record<string, string> = {
-        username: "Adresse mail",
-        email: "Adresse mail",
-        password: "Mot de passe",
-        license_plate: "Plaque",
+        username: t.register.fieldEmail,
+        email: t.register.fieldEmail,
+        password: t.register.fieldPassword,
+        license_plate: t.register.fieldPlate,
     };
     return Object.entries(data as Record<string, unknown>)
         .map(([field, messages]) => {
             const text = Array.isArray(messages) ? messages.join(" ") : String(messages);
-            return labels[field] ? `${labels[field]} : ${text}` : text;
+            return labels[field] ? t.register.fieldError(labels[field], text) : text;
         })
         .join("\n");
 }
@@ -39,6 +40,7 @@ function formatApiErrors(data: unknown): string {
 /** Maquette p.3 — Inscription conducteur. */
 export default function RegisterScreen() {
     const {styles} = useThemedStyles(createStyles);
+    const t = useMessages();
     const router = useRouter();
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -48,15 +50,15 @@ export default function RegisterScreen() {
 
     const handleRegister = async () => {
         if (!EMAIL_RE.test(email.trim())) {
-            Alert.alert("Erreur", "Veuillez saisir une adresse mail valide.");
+            Alert.alert(t.common.error, t.register.invalidEmail);
             return;
         }
         if (!password || password !== confirm) {
-            Alert.alert("Erreur", "Les mots de passe ne correspondent pas.");
+            Alert.alert(t.common.error, t.register.passwordMismatch);
             return;
         }
         if (!plate.trim()) {
-            Alert.alert("Erreur", "La plaque d'immatriculation est obligatoire.");
+            Alert.alert(t.common.error, t.register.plateRequired);
             return;
         }
 
@@ -64,12 +66,12 @@ export default function RegisterScreen() {
         try {
             await login.register({email: email.trim(), password, license_plate: plate.trim()});
             Alert.alert(
-                "Compte créé",
-                "Un administrateur va vérifier votre plaque et activer votre accès conducteur. Vous pouvez déjà vous connecter.",
+                t.register.created,
+                t.register.createdDetail,
                 [{text: "OK", onPress: () => router.replace("/login")}],
             );
         } catch (error: any) {
-            Alert.alert("Inscription impossible", formatApiErrors(error?.response?.data));
+            Alert.alert(t.register.failed, formatApiErrors(error?.response?.data, t));
         } finally {
             setLoading(false);
         }
@@ -83,7 +85,7 @@ export default function RegisterScreen() {
 
                     <PillInput
                         containerStyle={styles.field}
-                        placeholder="Adresse mail:"
+                        placeholder={t.common.email}
                         value={email}
                         onChangeText={setEmail}
                         autoCapitalize="none"
@@ -94,7 +96,7 @@ export default function RegisterScreen() {
                     />
                     <PillInput
                         containerStyle={styles.field}
-                        placeholder="Mot de passe:"
+                        placeholder={t.common.password}
                         value={password}
                         onChangeText={setPassword}
                         secureTextEntry
@@ -103,7 +105,7 @@ export default function RegisterScreen() {
                     />
                     <PillInput
                         containerStyle={styles.field}
-                        placeholder="Confirmer le mot de passe:"
+                        placeholder={t.register.confirmPassword}
                         value={confirm}
                         onChangeText={setConfirm}
                         secureTextEntry
@@ -111,7 +113,7 @@ export default function RegisterScreen() {
                     />
                     <PillInput
                         containerStyle={styles.field}
-                        placeholder="Plaque d’immatriculation:"
+                        placeholder={t.register.plate}
                         value={plate}
                         onChangeText={(text) => setPlate(text.toUpperCase())}
                         autoCapitalize="characters"
@@ -123,11 +125,11 @@ export default function RegisterScreen() {
                         onPress={handleRegister}
                         disabled={loading}
                     >
-                        {loading ? <ActivityIndicator color={wy.black}/> : <Text style={styles.goText}>GO!</Text>}
+                        {loading ? <ActivityIndicator color={wy.black}/> : <Text style={styles.goText}>{t.register.submit}</Text>}
                     </TouchableOpacity>
 
                     <TouchableOpacity onPress={() => router.replace("/login")} hitSlop={8}>
-                        <Text style={styles.loginLink}>Déjà un compte ? Se connecter</Text>
+                        <Text style={styles.loginLink}>{t.register.login}</Text>
                     </TouchableOpacity>
                 </ScrollView>
             </KeyboardAvoidingView>
