@@ -15,10 +15,10 @@ import {useArrivals} from "../hooks/useArrivals";
 import {formatDistance} from "../utils/geo";
 import {formatEta} from "../utils/eta";
 import type {Arrival} from "../api/arrivalsService";
-
-const BRAND = "#41811F";
+import {type Theme, useThemedStyles} from "../theme/useTheme";
 
 export default function PassengerScreen() {
+    const {styles} = useThemedStyles(createStyles);
     const {stops, loading: stopsLoading, error: stopsError} = useAllStops();
     const {nearest, loading: locLoading, error: locError, refresh} =
         useNearestStops(stops);
@@ -88,8 +88,8 @@ export default function PassengerScreen() {
     );
 }
 
-const styles = StyleSheet.create({
-    safe: {flex: 1, backgroundColor: BRAND, paddingHorizontal: 20},
+const createStyles = (c: Theme) => StyleSheet.create({
+    safe: {flex: 1, backgroundColor: c.screen, paddingHorizontal: 20},
     header: {paddingTop: 16, paddingBottom: 8},
     back: {color: "#fff", fontSize: 16, marginBottom: 8},
     title: {color: "#fff", fontSize: 26, fontWeight: "800"},
@@ -109,21 +109,21 @@ const styles = StyleSheet.create({
         padding: 14,
         marginBottom: 8,
     },
-    stopRowActive: {backgroundColor: "#fff"},
-    stopName: {fontSize: 15, fontWeight: "600", color: "#111"},
-    stopDist: {fontSize: 14, color: "#555"},
+    stopRowActive: {backgroundColor: c.selected},
+    stopName: {fontSize: 15, fontWeight: "600", color: c.cardText},
+    stopDist: {fontSize: 14, color: c.cardMuted},
     refresh: {color: "#fff", textDecorationLine: "underline", marginTop: 4},
     arrivalRow: {
         flexDirection: "row",
         alignItems: "center",
-        backgroundColor: "#fff",
+        backgroundColor: c.card,
         borderRadius: 12,
         padding: 14,
         marginBottom: 8,
     },
-    lineName: {fontSize: 16, fontWeight: "700", color: "#111"},
-    plate: {fontSize: 13, color: "#555", marginTop: 2},
-    eta: {fontSize: 20, fontWeight: "800", color: BRAND},
+    lineName: {fontSize: 16, fontWeight: "700", color: c.cardText},
+    plate: {fontSize: 13, color: c.cardMuted, marginTop: 2},
+    eta: {fontSize: 20, fontWeight: "800", color: c.accent},
     error: {color: "#fff", backgroundColor: "rgba(0,0,0,0.25)", padding: 10, borderRadius: 8},
     empty: {color: "#fff", opacity: 0.85, marginTop: 8},
 });

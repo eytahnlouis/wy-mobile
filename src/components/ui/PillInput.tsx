@@ -1,6 +1,6 @@
 import React, {useState} from "react";
 import {StyleSheet, TextInput, TextInputProps, View, ViewStyle} from "react-native";
-import {wy} from "@/src/theme/wy";
+import {type Theme, useThemedStyles} from "@/src/theme/useTheme";
 
 type PillInputProps = TextInputProps & {
     containerStyle?: ViewStyle;
@@ -12,13 +12,14 @@ type PillInputProps = TextInputProps & {
  * L'ombre est une vraie View derrière le champ pour un rendu identique iOS / Android.
  */
 export function PillInput({containerStyle, onFocus, onBlur, style, ...props}: PillInputProps) {
+    const {c, styles} = useThemedStyles(createStyles);
     const [focused, setFocused] = useState(false);
 
     return (
         <View style={[styles.wrapper, containerStyle]}>
             {!focused && <View style={styles.shadow}/>}
             <TextInput
-                placeholderTextColor={wy.placeholder}
+                placeholderTextColor={c.textMuted}
                 {...props}
                 style={[styles.input, focused && styles.inputFocused, style]}
                 onFocus={(e) => {
@@ -36,7 +37,7 @@ export function PillInput({containerStyle, onFocus, onBlur, style, ...props}: Pi
 
 const HEIGHT = 50;
 
-const styles = StyleSheet.create({
+const createStyles = (c: Theme) => StyleSheet.create({
     wrapper: {
         width: "70%",
         height: HEIGHT,
@@ -49,20 +50,20 @@ const styles = StyleSheet.create({
         right: -8,
         bottom: -10,
         borderRadius: HEIGHT / 2,
-        backgroundColor: wy.black,
+        backgroundColor: c.pillShadow,
     },
     input: {
         height: HEIGHT,
         borderRadius: HEIGHT / 2,
-        backgroundColor: wy.pillGrey,
+        backgroundColor: c.surface,
         paddingHorizontal: 22,
         fontSize: 15,
         fontWeight: "700",
-        color: "#3A3535",
+        color: c.inputText,
         borderWidth: 2,
         borderColor: "transparent",
     },
     inputFocused: {
-        borderColor: wy.black,
+        borderColor: c.pillShadow,
     },
 });

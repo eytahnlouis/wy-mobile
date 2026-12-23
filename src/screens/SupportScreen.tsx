@@ -19,6 +19,7 @@ import {supportService} from "../api/supportService";
 import {PillInput} from "../components/ui/PillInput";
 import {PubBanner} from "../components/ui/PubBanner";
 import {WyLogo} from "../components/ui/WyLogo";
+import {type Theme, useThemedStyles} from "../theme/useTheme";
 import {wy} from "../theme/wy";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -35,6 +36,7 @@ function subjectFrom(message: string) {
  * Passager sans compte : on demande en plus une adresse mail pour pouvoir lui répondre.
  */
 export default function SupportScreen() {
+    const {styles} = useThemedStyles(createStyles);
     const router = useRouter();
     const [message, setMessage] = useState("");
     const [email, setEmail] = useState("");
@@ -136,8 +138,8 @@ export default function SupportScreen() {
     );
 }
 
-const styles = StyleSheet.create({
-    screen: {flex: 1, backgroundColor: wy.green},
+const createStyles = (c: Theme) => StyleSheet.create({
+    screen: {flex: 1, backgroundColor: c.screen},
     flex: {flex: 1},
     content: {paddingBottom: 32},
     logo: {marginTop: 24, marginLeft: 18},
@@ -154,18 +156,18 @@ const styles = StyleSheet.create({
         alignSelf: "center",
         width: "77%",
         minHeight: 200,
-        backgroundColor: wy.pillGrey,
+        backgroundColor: c.surface,
         borderRadius: 10,
         paddingHorizontal: 16,
         paddingTop: 16,
     },
-    messageLabel: {fontSize: 13, fontWeight: "700", color: wy.black},
+    messageLabel: {fontSize: 13, fontWeight: "700", color: c.text},
     messageInput: {
         flex: 1,
         minHeight: 150,
         marginTop: 6,
         fontSize: 14,
-        color: wy.black,
+        color: c.text,
     },
     sendButton: {
         marginTop: 70,

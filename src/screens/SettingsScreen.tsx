@@ -21,6 +21,7 @@ import {isAxiosError} from "axios";
 import {login} from "../api/authService";
 import {PillInput} from "../components/ui/PillInput";
 import {WyLogo} from "../components/ui/WyLogo";
+import {type Theme, useThemedStyles} from "../theme/useTheme";
 import {wy} from "../theme/wy";
 
 type LocationAccess = "loading" | "granted" | "denied" | "undetermined";
@@ -37,6 +38,7 @@ const LOCATION_LABEL: Record<LocationAccess, string> = {
  * L'état des autorisations est relu au retour dans l'app, car il se change dans les Réglages du téléphone.
  */
 export default function SettingsScreen() {
+    const {c, styles} = useThemedStyles(createStyles);
     const router = useRouter();
     const [location, setLocation] = useState<LocationAccess>("loading");
     const [canAskLocation, setCanAskLocation] = useState(true);
@@ -137,7 +139,7 @@ export default function SettingsScreen() {
                             disabled={location === "loading"}
                             accessibilityLabel={`Localisation : ${LOCATION_LABEL[location]}. ${locationAction}`}
                         >
-                            <Feather name="map-pin" size={22} color={wy.black}/>
+                            <Feather name="map-pin" size={22} color={c.text}/>
                             <View style={styles.rowText}>
                                 <Text style={styles.rowLabel}>Localisation</Text>
                                 <Text style={[styles.rowStatus, location === "denied" && styles.statusDenied]}>
@@ -156,7 +158,7 @@ export default function SettingsScreen() {
                                 <Text style={styles.sectionTitle}>Compte</Text>
                                 {!deleteOpen ? (
                                     <TouchableOpacity style={styles.row} onPress={() => setDeleteOpen(true)}>
-                                        <Feather name="trash-2" size={22} color={wy.red}/>
+                                        <Feather name="trash-2" size={22} color={c.danger}/>
                                         <Text style={[styles.rowLabel, styles.danger]}>Supprimer mon compte</Text>
                                     </TouchableOpacity>
                                 ) : (
@@ -211,8 +213,8 @@ export default function SettingsScreen() {
     );
 }
 
-const styles = StyleSheet.create({
-    screen: {flex: 1, backgroundColor: wy.green},
+const createStyles = (c: Theme) => StyleSheet.create({
+    screen: {flex: 1, backgroundColor: c.screen},
     flex: {flex: 1},
     content: {paddingBottom: 32},
     logo: {marginTop: 24, marginLeft: 18},
@@ -240,7 +242,7 @@ const styles = StyleSheet.create({
         alignSelf: "center",
         minHeight: 60,
         borderRadius: 30,
-        backgroundColor: wy.pillGrey,
+        backgroundColor: c.surface,
         flexDirection: "row",
         alignItems: "center",
         paddingHorizontal: 22,
@@ -248,10 +250,10 @@ const styles = StyleSheet.create({
         marginBottom: 10,
     },
     rowText: {flex: 1},
-    rowLabel: {fontSize: 17, fontWeight: "700", color: wy.black},
-    rowStatus: {fontSize: 13, color: wy.placeholder, marginTop: 2},
-    statusDenied: {color: wy.red, fontWeight: "700"},
-    rowAction: {fontSize: 14, fontWeight: "800", color: wy.green},
+    rowLabel: {fontSize: 17, fontWeight: "700", color: c.text},
+    rowStatus: {fontSize: 13, color: c.textMuted, marginTop: 2},
+    statusDenied: {color: c.danger, fontWeight: "700"},
+    rowAction: {fontSize: 14, fontWeight: "800", color: c.accent},
     help: {
         width: "80%",
         alignSelf: "center",
@@ -260,19 +262,19 @@ const styles = StyleSheet.create({
         fontSize: 13,
         lineHeight: 18,
     },
-    danger: {color: wy.red},
+    danger: {color: c.danger},
     deleteBox: {
         width: "85%",
         alignSelf: "center",
         borderRadius: 20,
-        backgroundColor: wy.pillGrey,
+        backgroundColor: c.surface,
         padding: 20,
         gap: 18,
         marginBottom: 24,
     },
-    deleteText: {fontSize: 14, lineHeight: 20, color: wy.black},
+    deleteText: {fontSize: 14, lineHeight: 20, color: c.text},
     password: {width: "96%", alignSelf: "flex-start"},
-    passwordInput: {backgroundColor: wy.white},
+    passwordInput: {backgroundColor: c.card},
     deleteButton: {
         height: 52,
         borderRadius: 26,
@@ -281,7 +283,7 @@ const styles = StyleSheet.create({
         justifyContent: "center",
     },
     deleteButtonText: {fontSize: 17, fontWeight: "800", color: wy.white},
-    cancel: {textAlign: "center", fontSize: 15, fontWeight: "700", color: wy.black},
+    cancel: {textAlign: "center", fontSize: 15, fontWeight: "700", color: c.text},
     disabled: {opacity: 0.6},
     version: {marginTop: 24, textAlign: "center", color: wy.white, opacity: 0.7, fontSize: 12},
 });

@@ -13,12 +13,17 @@ import {HamburgerButton} from "../components/MenuControls";
 import {PubBanner} from "../components/ui/PubBanner";
 import {useBusStops} from "../hooks/useBusStops";
 import {useLocation} from "../hooks/useLocation";
+import {useColorScheme} from "../hooks/use-color-scheme";
+import {dayMapStyle, nightMapStyle} from "../theme/mapStyle";
+import {type Theme, useThemedStyles} from "../theme/useTheme";
 import {wy} from "../theme/wy";
 
 /**
  * Maquette p.8 (avant le départ, START), p.2 (en trajet, STOP) et p.7 (choix de la destination).
  */
 export default function DriverScreen() {
+    const scheme = useColorScheme();
+    const {c, styles} = useThemedStyles(createStyles);
     const router = useRouter();
     const mapRef = useRef<MapView>(null);
     const {location} = useLocation();
@@ -68,6 +73,7 @@ export default function DriverScreen() {
                 showsUserLocation
                 showsMyLocationButton={false}
                 showsCompass={false}
+                customMapStyle={scheme === "dark" ? nightMapStyle : dayMapStyle}
             >
                 {stops.map((lineStop) => (
                     <Marker
@@ -97,7 +103,7 @@ export default function DriverScreen() {
             <SafeAreaView style={styles.rightColumn} edges={["top"]} pointerEvents="box-none">
                 <HamburgerButton onPress={() => setMenuOpen(true)}/>
                 <TouchableOpacity style={styles.locate} onPress={() => recenter()} accessibilityLabel="Me localiser">
-                    <Feather name="navigation" size={26} color={wy.black}/>
+                    <Feather name="navigation" size={26} color={c.text}/>
                 </TouchableOpacity>
             </SafeAreaView>
 
@@ -116,13 +122,13 @@ export default function DriverScreen() {
                 </SafeAreaView>
             </View>
 
-            <StatusBar style="dark"/>
+            <StatusBar style="auto"/>
         </View>
     );
 }
 
-const styles = StyleSheet.create({
-    screen: {flex: 1, backgroundColor: wy.pillGrey},
+const createStyles = (c: Theme) => StyleSheet.create({
+    screen: {flex: 1, backgroundColor: c.mapPlaceholder},
     top: {position: "absolute", top: 0, left: 0, right: 0},
     topRow: {
         marginTop: 70,
@@ -141,10 +147,10 @@ const styles = StyleSheet.create({
         width: 50,
         height: 50,
         borderRadius: 25,
-        backgroundColor: "rgba(217, 217, 217, 0.9)",
+        backgroundColor: c.surfaceOverlay,
         alignItems: "center",
         justifyContent: "center",
     },
     bottom: {position: "absolute", left: 0, right: 0, bottom: 0},
-    pubArea: {backgroundColor: wy.pillGrey},
+    pubArea: {backgroundColor: c.surface},
 });

@@ -1,5 +1,6 @@
 import {StyleSheet, Text, View} from "react-native";
 import type {Arrival} from "../../api/arrivalsService";
+import {type Theme, useThemedStyles} from "../../theme/useTheme";
 import {wy} from "../../theme/wy";
 import {formatEta} from "../../utils/eta";
 
@@ -12,6 +13,7 @@ type BusRowProps = {
 const shortLineName = (name: string) => name.replace(/^ligne\s+/i, "");
 
 export function BusRow({arrival, first = false}: BusRowProps) {
+    const {styles} = useThemedStyles(createStyles);
     const {line_name, direction, plate, eta_seconds, full = false} = arrival;
     const eta = formatEta(eta_seconds);
     const label = [
@@ -45,7 +47,7 @@ export function BusRow({arrival, first = false}: BusRowProps) {
     );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (c: Theme) => StyleSheet.create({
     row: {
         flexDirection: "row",
         alignItems: "center",
@@ -54,7 +56,7 @@ const styles = StyleSheet.create({
     },
     separator: {
         borderTopWidth: StyleSheet.hairlineWidth,
-        borderTopColor: "#D9D9D9",
+        borderTopColor: c.separator,
     },
     badge: {
         minWidth: 40,
@@ -67,7 +69,7 @@ const styles = StyleSheet.create({
         justifyContent: "center",
     },
     badgeFull: {
-        backgroundColor: "#6B6B6B",
+        backgroundColor: c.disabledBadge,
     },
     badgeText: {
         color: wy.white,
@@ -79,7 +81,7 @@ const styles = StyleSheet.create({
     },
     direction: {
         fontSize: 16,
-        color: "#111111",
+        color: c.cardText,
         fontFamily: "MPLUS1p-Bold",
     },
     details: {
@@ -90,14 +92,14 @@ const styles = StyleSheet.create({
     },
     plate: {
         fontSize: 11,
-        color: "#5E5E5E",
+        color: c.cardMuted,
         fontFamily: "ZenDots-Regular",
     },
     fullPill: {
         fontSize: 11,
         fontWeight: "700",
-        color: "#A3152A",
-        backgroundColor: "#FDE7EA",
+        color: c.alertText,
+        backgroundColor: c.alertSurface,
         borderRadius: 8,
         overflow: "hidden",
         paddingHorizontal: 8,
@@ -105,10 +107,10 @@ const styles = StyleSheet.create({
     },
     eta: {
         fontSize: 22,
-        color: wy.green,
+        color: c.accent,
         fontFamily: "MPLUS1p-Bold",
     },
     muted: {
-        color: "#6B6B6B",
+        color: c.disabledText,
     },
 });

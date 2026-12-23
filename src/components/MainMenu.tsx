@@ -5,6 +5,7 @@ import {usePathname, useRouter} from "expo-router";
 import {FontAwesome} from "@expo/vector-icons";
 import {login} from "../api/authService";
 import {HamburgerButton} from "./MenuControls";
+import {type Theme, useThemedStyles} from "../theme/useTheme";
 import {wy} from "../theme/wy";
 
 type MainMenuProps = {
@@ -19,6 +20,7 @@ type MainMenuProps = {
  * La carte derrière est voilée (un vrai flou demanderait le module natif expo-blur).
  */
 export function MainMenu({visible, onClose}: MainMenuProps) {
+    const {styles} = useThemedStyles(createStyles);
     const router = useRouter();
     const pathname = usePathname();
     // Dans un Modal iOS, SafeAreaView ne reçoit pas les marges de l'écran : on les applique à la main,
@@ -115,8 +117,8 @@ export function MainMenu({visible, onClose}: MainMenuProps) {
     );
 }
 
-const styles = StyleSheet.create({
-    veil: {flex: 1, backgroundColor: "rgba(255, 255, 255, 0.45)"},
+const createStyles = (c: Theme) => StyleSheet.create({
+    veil: {flex: 1, backgroundColor: c.veil},
     safe: {flex: 1},
     burger: {position: "absolute", right: 26},
     items: {
@@ -129,7 +131,7 @@ const styles = StyleSheet.create({
         width: "64%",
         height: 70,
         borderRadius: 35,
-        backgroundColor: wy.menuPill,
+        backgroundColor: c.menuPill,
         flexDirection: "row",
         alignItems: "center",
         paddingHorizontal: 12,

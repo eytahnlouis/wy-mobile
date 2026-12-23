@@ -1,17 +1,23 @@
 import {Stack} from "expo-router";
 import {StatusBar} from "expo-status-bar";
 import {View, StyleSheet} from "react-native";
+import {useColorScheme} from "@/src/hooks/use-color-scheme";
+
+// Vert en clair, presque noir en sombre : évite un flash entre les écrans
+const BACKGROUND = {light: "#46A53A", dark: "#12180F"};
 
 export default function RootLayout() {
+    const backgroundColor = BACKGROUND[useColorScheme() === "dark" ? "dark" : "light"];
+
     return (
-        <View style={styles.container}>
+        <View style={[styles.container, {backgroundColor}]}>
             {/* Configure la barre de statut système (heure, batterie) en blanc */}
             <StatusBar style="light"/>
 
             <Stack
                 screenOptions={{
                     headerShown: false, // Masque le header par défaut
-                    contentStyle: {backgroundColor: "#46A53A"}, // 👈 Force tout l'arrière-plan en vert
+                    contentStyle: {backgroundColor},
                     animation: "fade", // Animation fluide entre les écrans
                 }}
             >
@@ -28,6 +34,5 @@ export default function RootLayout() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: "#46A53A", // Assure qu'aucun flash blanc n'apparaît lors des transitions
     },
 });

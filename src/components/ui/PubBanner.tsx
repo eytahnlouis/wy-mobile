@@ -1,5 +1,6 @@
 import React from "react";
 import {StyleSheet, Text, View, ViewStyle} from "react-native";
+import {type Theme, useThemedStyles} from "@/src/theme/useTheme";
 import {wy} from "@/src/theme/wy";
 
 type PubBannerProps = {
@@ -23,6 +24,7 @@ function mix(from: string, to: string, t: number) {
  * Le dégradé est fait de fines bandes : pas de module natif à ajouter (expo-linear-gradient).
  */
 export function PubBanner({variant = "grey", style}: PubBannerProps) {
+    const {c, styles} = useThemedStyles(createStyles);
     return (
         <View style={[styles.banner, variant === "grey" && styles.grey, style]}>
             {variant === "gradient" && (
@@ -31,7 +33,7 @@ export function PubBanner({variant = "grey", style}: PubBannerProps) {
                         {Array.from({length: SLICES}, (_, i) => (
                             <View
                                 key={i}
-                                style={{flex: 1, backgroundColor: mix(wy.gradientFrom, wy.gradientTo, i / (SLICES - 1))}}
+                                style={{flex: 1, backgroundColor: mix(c.gradientFrom, c.gradientTo, i / (SLICES - 1))}}
                             />
                         ))}
                     </View>
@@ -42,7 +44,7 @@ export function PubBanner({variant = "grey", style}: PubBannerProps) {
     );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (c: Theme) => StyleSheet.create({
     banner: {
         height: 84,
         alignItems: "center",
@@ -51,7 +53,7 @@ const styles = StyleSheet.create({
     },
     grey: {
         height: 50,
-        backgroundColor: wy.pillGrey,
+        backgroundColor: c.surface,
     },
     slices: {
         flex: 1,

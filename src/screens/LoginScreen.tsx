@@ -16,10 +16,12 @@ import {login} from "../api/authService";
 import {PillInput} from "../components/ui/PillInput";
 import {PubBanner} from "../components/ui/PubBanner";
 import {WyLogo} from "../components/ui/WyLogo";
+import {type Theme, useThemedStyles} from "../theme/useTheme";
 import {wy} from "../theme/wy";
 
 /** Maquette p.4 — Connexion (conducteurs uniquement : les passagers n'ont pas de compte). */
 export default function LoginScreen() {
+    const {styles} = useThemedStyles(createStyles);
     const router = useRouter();
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -110,8 +112,8 @@ export default function LoginScreen() {
     );
 }
 
-const styles = StyleSheet.create({
-    screen: {flex: 1, backgroundColor: wy.green},
+const createStyles = (c: Theme) => StyleSheet.create({
+    screen: {flex: 1, backgroundColor: c.screen},
     safe: {flex: 1},
     flex: {flex: 1},
     logo: {marginTop: 24, marginLeft: 28},
@@ -126,7 +128,7 @@ const styles = StyleSheet.create({
     passwordBlock: {gap: 18},
     forgot: {
         marginLeft: "22%",
-        color: wy.black,
+        color: c.onScreenHint,
         fontSize: 10,
         fontWeight: "700",
     },

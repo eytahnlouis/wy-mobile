@@ -3,6 +3,7 @@ import {useFonts} from "expo-font";
 import {useAllStops} from "../../hooks/useAllStops";
 import {useArrivals} from "../../hooks/useArrivals";
 import {useNearestStops} from "../../hooks/useNearestStops";
+import {type Theme, useThemedStyles} from "../../theme/useTheme";
 import {wy} from "../../theme/wy";
 import {formatDistance} from "../../utils/geo";
 import {AdBanner} from "./AdBanner";
@@ -10,6 +11,7 @@ import {BusRow} from "./BusRow";
 
 /** Prochains bus à l'arrêt le plus proche. */
 export function BusCard() {
+    const {styles} = useThemedStyles(createStyles);
     // On n'attend pas le chargement : les horaires s'affichent d'abord en police système.
     useFonts({
         "ZenDots-Regular": require("@/assets/fonts/ZenDots-Regular.ttf"),
@@ -82,14 +84,16 @@ export function BusCard() {
 }
 
 function Loader() {
+    const {c, styles} = useThemedStyles(createStyles);
     return (
         <View style={styles.state}>
-            <ActivityIndicator color={wy.green} accessibilityLabel="Chargement des horaires"/>
+            <ActivityIndicator color={c.accent} accessibilityLabel="Chargement des horaires"/>
         </View>
     );
 }
 
 function Message({text}: { text: string }) {
+    const {styles} = useThemedStyles(createStyles);
     return (
         <View style={styles.state}>
             <Text style={styles.message}>{text}</Text>
@@ -97,10 +101,12 @@ function Message({text}: { text: string }) {
     );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (c: Theme) => StyleSheet.create({
     card: {
         width: "100%",
-        backgroundColor: wy.white,
+        backgroundColor: c.card,
+        borderWidth: 1,
+        borderColor: c.cardBorder,
         borderRadius: 20,
         padding: 16,
         gap: 8,
@@ -118,13 +124,13 @@ const styles = StyleSheet.create({
     title: {
         flexShrink: 1,
         fontSize: 18,
-        color: "#111111",
+        color: c.cardText,
         fontFamily: "MPLUS1p-Bold",
     },
     distance: {
         flexShrink: 0,
         fontSize: 13,
-        color: "#5E5E5E",
+        color: c.cardMuted,
     },
     list: {
         // Un peu plus de 3 lignes : laisse deviner la suite sans recouvrir la carte.
@@ -139,12 +145,12 @@ const styles = StyleSheet.create({
     },
     message: {
         fontSize: 15,
-        color: "#444444",
+        color: c.cardText,
         textAlign: "center",
     },
     stale: {
         fontSize: 12,
-        color: "#A3152A",
+        color: c.alertText,
     },
     retry: {
         minHeight: 44,

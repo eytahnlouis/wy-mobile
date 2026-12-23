@@ -2,6 +2,7 @@ import React, {useCallback, useEffect, useRef} from "react";
 import {Alert, StyleSheet, Text, TouchableOpacity, View} from "react-native";
 import * as Location from "expo-location";
 import useTracking, {TrackingMessage} from "../hooks/useTracking";
+import {type Theme, useThemedStyles} from "../theme/useTheme";
 import {wy} from "../theme/wy";
 
 interface DriverControlsProps {
@@ -21,6 +22,7 @@ const SERVER_ERRORS: Record<string, string> = {
 
 /** Maquette p.2 / p.8 — bouton PLEIN, barre verte et bouton START / STOP. */
 export const DriverControls = ({isTracking, setIsTracking, isFull, setIsFull, busLineId}: DriverControlsProps) => {
+    const {styles} = useThemedStyles(createStyles);
     const lastCoords = useRef<{ latitude: number; longitude: number } | null>(null);
     const isFullRef = useRef(isFull);
 
@@ -111,7 +113,7 @@ export const DriverControls = ({isTracking, setIsTracking, isFull, setIsFull, bu
 
 const CIRCLE = 100;
 
-const styles = StyleSheet.create({
+const createStyles = (c: Theme) => StyleSheet.create({
     container: {
         alignItems: "center",
     },
@@ -119,7 +121,7 @@ const styles = StyleSheet.create({
         width: "48%",
         height: 54,
         borderRadius: 27,
-        backgroundColor: wy.pillGrey,
+        backgroundColor: c.surface,
         alignItems: "center",
         justifyContent: "center",
         marginBottom: 24,
@@ -129,9 +131,9 @@ const styles = StyleSheet.create({
         shadowRadius: 8,
         elevation: 6,
     },
-    fullPillActive: {backgroundColor: wy.black},
-    fullText: {fontSize: 22, fontWeight: "800", letterSpacing: 1, color: wy.black},
-    fullTextActive: {color: wy.white},
+    fullPillActive: {backgroundColor: c.text},
+    fullText: {fontSize: 22, fontWeight: "800", letterSpacing: 1, color: c.text},
+    fullTextActive: {color: c.textInverse},
     barRow: {
         width: "100%",
         height: CIRCLE,
@@ -160,5 +162,5 @@ const styles = StyleSheet.create({
     },
     disabled: {opacity: 0.6},
     startStopText: {color: wy.white, fontSize: 22, fontWeight: "800"},
-    offline: {marginTop: 6, fontSize: 12, fontWeight: "600", color: wy.black},
+    offline: {marginTop: 6, fontSize: 12, fontWeight: "600", color: c.text},
 });

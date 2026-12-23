@@ -9,8 +9,11 @@ import {StatusBar} from "expo-status-bar";
 import {SafeAreaView} from "react-native-safe-area-context";
 import {HamburgerButton} from "../components/MenuControls";
 import {MainMenu} from "../components/MainMenu";
+import {useColorScheme} from "../hooks/use-color-scheme";
+import {dayMapStyle, nightMapStyle} from "../theme/mapStyle";
 
 export default function HomeScreen() {
+    const scheme = useColorScheme();
     const [loading, setLoading] = useState(false);
     const [loaded] = useFonts({
         KonkhmerSleokchher: require("@/assets/fonts/KonkhmerSleokchher-Regular.ttf"),
@@ -121,6 +124,7 @@ export default function HomeScreen() {
             pitchEnabled // inclinaison
             showsUserLocation
             followsUserLocation
+            customMapStyle={scheme === "dark" ? nightMapStyle : dayMapStyle}
         />
             <SafeAreaView style={styles.HamburgerButton} edges={["top"]}>
                 <HamburgerButton onPress={() => setIsOpen(true)}/>
@@ -132,7 +136,7 @@ export default function HomeScreen() {
                     <BusCard/>
                 </View>
             </View>
-            <StatusBar style="dark"/>
+            <StatusBar style="auto"/>
         </View>
     );
 }

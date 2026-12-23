@@ -14,6 +14,7 @@ import {useRouter} from "expo-router";
 import {login} from "../api/authService";
 import {PillInput} from "../components/ui/PillInput";
 import {WyLogo} from "../components/ui/WyLogo";
+import {type Theme, useThemedStyles} from "../theme/useTheme";
 import {wy} from "../theme/wy";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -37,6 +38,7 @@ function formatApiErrors(data: unknown): string {
 
 /** Maquette p.3 — Inscription conducteur. */
 export default function RegisterScreen() {
+    const {styles} = useThemedStyles(createStyles);
     const router = useRouter();
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -133,8 +135,8 @@ export default function RegisterScreen() {
     );
 }
 
-const styles = StyleSheet.create({
-    screen: {flex: 1, backgroundColor: wy.green},
+const createStyles = (c: Theme) => StyleSheet.create({
+    screen: {flex: 1, backgroundColor: c.screen},
     flex: {flex: 1},
     content: {paddingBottom: 40},
     logo: {marginTop: 24, marginLeft: 28, marginBottom: 50},
