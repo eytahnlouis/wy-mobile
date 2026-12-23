@@ -19,6 +19,7 @@ import Constants from "expo-constants";
 import * as Location from "expo-location";
 import {isAxiosError} from "axios";
 import {login} from "../api/authService";
+import {ThemeSelector} from "../components/ThemeSelector";
 import {PillInput} from "../components/ui/PillInput";
 import {WyLogo} from "../components/ui/WyLogo";
 import {type Theme, useThemedStyles} from "../theme/useTheme";
@@ -34,7 +35,7 @@ const LOCATION_LABEL: Record<LocationAccess, string> = {
 };
 
 /**
- * Paramètres : autorisations de l'app et, pour un conducteur connecté, suppression du compte.
+ * Paramètres : apparence, autorisations de l'app et, pour un conducteur connecté, suppression du compte.
  * L'état des autorisations est relu au retour dans l'app, car il se change dans les Réglages du téléphone.
  */
 export default function SettingsScreen() {
@@ -131,6 +132,9 @@ export default function SettingsScreen() {
                             <WyLogo style={styles.logo}/>
                         </TouchableOpacity>
                         <Text style={styles.title}>Paramètres</Text>
+
+                        <Text style={styles.sectionTitle}>Apparence</Text>
+                        <ThemeSelector/>
 
                         <Text style={styles.sectionTitle}>Autorisations</Text>
                         <TouchableOpacity

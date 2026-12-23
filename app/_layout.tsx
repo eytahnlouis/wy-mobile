@@ -1,13 +1,23 @@
+import {useEffect, useState} from "react";
 import {Stack} from "expo-router";
 import {StatusBar} from "expo-status-bar";
 import {View, StyleSheet} from "react-native";
 import {useColorScheme} from "@/src/hooks/use-color-scheme";
+import {restoreThemePreference} from "@/src/theme/themePreference";
 
 // Vert en clair, presque noir en sombre : évite un flash entre les écrans
 const BACKGROUND = {light: "#46A53A", dark: "#12180F"};
 
 export default function RootLayout() {
     const backgroundColor = BACKGROUND[useColorScheme() === "dark" ? "dark" : "light"];
+    const [ready, setReady] = useState(false);
+
+    useEffect(() => {
+        restoreThemePreference().then(() => setReady(true));
+    }, []);
+
+    // Lecture locale très courte : évite d'afficher le mauvais thème au lancement
+    if (!ready) return null;
 
     return (
         <View style={[styles.container, {backgroundColor}]}>
