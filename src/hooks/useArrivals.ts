@@ -3,21 +3,23 @@ import {AppState} from "react-native";
 import {useFocusEffect} from "expo-router";
 import {Arrival, arrivalsService} from "../api/arrivalsService";
 
-const POLL_MS = 10_000;
+export const ARRIVALS_POLL_MS = 10_000;
+
+const EMPTY: { stopId: string | null; arrivals: Arrival[] } = {stopId: null, arrivals: []};
 
 /**
  * Polling des arrivées d'un arrêt. Actif seulement quand l'écran est
  * focus ET l'app au premier plan (pas de requêtes inutiles sur le serveur).
  */
 export function useArrivals(stopId: string | null) {
-    const [arrivals, setArrivals] = useState<Arrival[]>([]);
+    const [result, setResult] = useState<{ stopId: string | null; arrivals: Arrival[] }>(EMPTY);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
     useFocusEffect(
         useCallback(() => {
             if (!stopId) {
-                setArrivals([]);
+                setResult(EMPTY);
                 return;
             }
 
@@ -28,9 +30,10 @@ export function useArrivals(stopId: string | null) {
                 try {
                     const data = await arrivalsService.getByStop(stopId);
                     if (cancelled) return;
-                    setArrivals(
-                        [...data.arrivals].sort((a, b) => a.eta_seconds - b.eta_seconds),
-                    );
+                    setResult({
+                        stopId,
+                        arrivals: [...data.arrivals].sort((a, b) => a.eta_seconds - b.eta_seconds),
+                    });
                     setError(null);
                 } catch (err) {
                     if (cancelled) return;
@@ -48,7 +51,7 @@ export function useArrivals(stopId: string | null) {
             const startPolling = () => {
                 stopPolling();
                 load();
-                timer = setInterval(load, POLL_MS);
+                timer = setInterval(load, ARRIVALS_POLL_MS);
             };
 
             setLoading(true);
@@ -66,6 +69,9 @@ export function useArrivals(stopId: string | null) {
             };
         }, [stopId]),
     );
+
+    // Au changement d'arrêt, ne pas montrer les bus de l'ancien en attendant la réponse
+    const arrivals = result.stopId === stopId ? result.arrivals : EMPTY.arrivals;
 
     return {arrivals, loading, error};
 }

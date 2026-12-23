@@ -3,14 +3,12 @@ import type {Arrival} from "../../api/arrivalsService";
 import {type Theme, useThemedStyles} from "../../theme/useTheme";
 import {wy} from "../../theme/wy";
 import {formatEta} from "../../utils/eta";
+import {shortLineName} from "../../utils/line";
 
 type BusRowProps = {
     arrival: Arrival;
     first?: boolean;
 };
-
-/** "Ligne 1" -> "1" : le badge n'a la place que pour le numéro. */
-const shortLineName = (name: string) => name.replace(/^ligne\s+/i, "");
 
 export function BusRow({arrival, first = false}: BusRowProps) {
     const {styles} = useThemedStyles(createStyles);

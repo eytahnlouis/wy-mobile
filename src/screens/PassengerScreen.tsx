@@ -1,129 +1,236 @@
-import React, {useEffect, useState} from "react";
-import {
-    ActivityIndicator,
-    FlatList,
-    SafeAreaView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
-} from "react-native";
+import React, {useState} from "react";
+import {ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View} from "react-native";
+import {SafeAreaView} from "react-native-safe-area-context";
+import {StatusBar} from "expo-status-bar";
+import {useFonts} from "expo-font";
 import {router} from "expo-router";
+import {Feather} from "@expo/vector-icons";
+import {skyColor, StreetScene} from "../components/Passenger/StreetScene";
 import {useAllStops} from "../hooks/useAllStops";
-import {useNearestStops} from "../hooks/useNearestStops";
 import {useArrivals} from "../hooks/useArrivals";
-import {formatDistance} from "../utils/geo";
-import {formatEta} from "../utils/eta";
-import type {Arrival} from "../api/arrivalsService";
+import {useColorScheme} from "../hooks/use-color-scheme";
+import {useNearestStops} from "../hooks/useNearestStops";
 import {type Theme, useThemedStyles} from "../theme/useTheme";
+import {arrivalKey, bestArrival, departureAdvice, walkMinutes} from "../utils/departure";
+import {formatEta} from "../utils/eta";
+import {formatDistance} from "../utils/geo";
+import {shortLineName} from "../utils/line";
 
+/** Prochains bus : la rue vue depuis l'arrêt, et la réponse à "je pars quand ?". */
 export default function PassengerScreen() {
-    const {styles} = useThemedStyles(createStyles);
+    useFonts({
+        "ZenDots-Regular": require("@/assets/fonts/ZenDots-Regular.ttf"),
+        "MPLUS1p-Bold": require("@/assets/fonts/MPLUS1p-Bold.ttf"),
+    });
+    const {c, styles} = useThemedStyles(createStyles);
+    const night = useColorScheme() === "dark";
+
     const {stops, loading: stopsLoading, error: stopsError} = useAllStops();
-    const {nearest, loading: locLoading, error: locError, refresh} =
-        useNearestStops(stops);
-    const [selectedId, setSelectedId] = useState<string | null>(null);
+    const {nearest, loading: locLoading, error: locError, refresh} = useNearestStops(stops);
+    const [pickedStopId, setPickedStopId] = useState<string | null>(null);
+    const [pickedBusKey, setPickedBusKey] = useState<string | null>(null);
 
-    // Sélectionne automatiquement l'arrêt le plus proche tant que l'user n'a pas choisi
-    useEffect(() => {
-        if (!selectedId && nearest.length > 0) setSelectedId(nearest[0].stop_id);
-    }, [nearest, selectedId]);
+    // Tant que rien n'est choisi : l'arrêt le plus proche, et le premier bus qu'on peut avoir
+    const stop = nearest.find((s) => s.stop_id === pickedStopId) ?? nearest[0];
+    const {arrivals, loading: arrivalsLoading, error: arrivalsError} = useArrivals(stop?.stop_id ?? null);
+    const walk = stop ? walkMinutes(stop.distanceMeters) : 0;
+    const bus = arrivals.find((a) => arrivalKey(a) === pickedBusKey) ?? bestArrival(arrivals, walk);
+    const busKey = bus ? arrivalKey(bus) : null;
+    const otherStops = nearest.filter((s) => s.stop_id !== stop?.stop_id);
 
-    const {arrivals, loading: arrLoading, error: arrError} = useArrivals(selectedId);
+    const loading = stop
+        ? arrivalsLoading && !bus
+        : !locError && (stopsLoading || locLoading || stops.length > 0);
+    const problem = stop ? arrivalsError : (locError ?? stopsError);
 
-    const renderArrival = ({item}: { item: Arrival }) => (
-        <View style={styles.arrivalRow}>
-            <View style={{flex: 1}}>
-                <Text style={styles.lineName}>{item.line_name}</Text>
-                <Text style={styles.plate}>{item.plate}</Text>
+    const renderAnswer = () => {
+        if (loading) return <ActivityIndicator style={styles.loader} color={c.accent} accessibilityLabel="Chargement"/>;
+        if (!bus) {
+            return (
+                <Text style={styles.headline}>
+                    {problem ?? (stop ? "La rue est vide, aucun bus en approche" : "Aucun arrêt trouvé")}
+                </Text>
+            );
+        }
+        return (
+            <View accessibilityLiveRegion="polite">
+                <Text style={styles.headline}>{departureAdvice(bus, walk)}</Text>
+                <Text style={styles.detail}>
+                    {bus.line_name}
+                    {bus.direction ? ` vers ${bus.direction}` : ""}
+                    {bus.eta_seconds < 60 ? ", passe dans moins d'une minute" : `, passe dans ${formatEta(bus.eta_seconds)}`}
+                </Text>
+                {problem && <Text style={styles.stale}>Connexion perdue, horaires peut-être dépassés.</Text>}
             </View>
-            <Text style={styles.eta}>{formatEta(item.eta_seconds)}</Text>
-        </View>
-    );
+        );
+    };
 
     return (
-        <SafeAreaView style={styles.safe}>
-            <View style={styles.header}>
-                <TouchableOpacity onPress={() => router.back()}>
-                    <Text style={styles.back}>‹ Retour</Text>
-                </TouchableOpacity>
-                <Text style={styles.title}>Prochains bus</Text>
-            </View>
+        <View style={styles.screen}>
+            <SafeAreaView edges={["top"]} style={{backgroundColor: skyColor(night)}}>
+                <View style={styles.header}>
+                    <TouchableOpacity
+                        style={styles.iconButton}
+                        onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)"))}
+                        accessibilityRole="button"
+                        accessibilityLabel="Retour"
+                    >
+                        <Feather name="arrow-left" size={24} color={c.cardText}/>
+                    </TouchableOpacity>
+                    <View style={styles.stopInfo}>
+                        <Text style={styles.stopName} numberOfLines={2} accessibilityRole="header">
+                            {stop?.name ?? "Prochains bus"}
+                        </Text>
+                        {stop && (
+                            <Text style={styles.walk}>
+                                {walk === 0 ? "Tu es à l'arrêt" : `Environ ${walk} min à pied`}
+                            </Text>
+                        )}
+                    </View>
+                    <TouchableOpacity
+                        style={styles.iconButton}
+                        onPress={() => {
+                            setPickedStopId(null);
+                            refresh();
+                        }}
+                        disabled={locLoading}
+                        accessibilityRole="button"
+                        accessibilityLabel="Actualiser ma position"
+                    >
+                        <Feather name="navigation" size={22} color={c.cardText}/>
+                    </TouchableOpacity>
+                </View>
+            </SafeAreaView>
 
-            <Text style={styles.section}>Arrêts proches</Text>
-            {(stopsLoading || locLoading) && <ActivityIndicator color="#fff"/>}
-            {(stopsError || locError) && (
-                <Text style={styles.error}>{stopsError ?? locError}</Text>
-            )}
-            {nearest.map((s) => (
-                <TouchableOpacity
-                    key={s.stop_id}
-                    style={[styles.stopRow, s.stop_id === selectedId && styles.stopRowActive]}
-                    onPress={() => setSelectedId(s.stop_id)}
-                >
-                    <Text style={styles.stopName}>{s.name}</Text>
-                    <Text style={styles.stopDist}>{formatDistance(s.distanceMeters)}</Text>
-                </TouchableOpacity>
-            ))}
-            {!locLoading && (
-                <TouchableOpacity onPress={refresh}>
-                    <Text style={styles.refresh}>Actualiser ma position</Text>
-                </TouchableOpacity>
-            )}
-
-            <Text style={styles.section}>Arrivées</Text>
-            {arrLoading && arrivals.length === 0 && <ActivityIndicator color="#fff"/>}
-            {arrError && <Text style={styles.error}>{arrError}</Text>}
-            <FlatList
-                data={arrivals}
-                keyExtractor={(a) => `${a.line_name}-${a.plate}`}
-                renderItem={renderArrival}
-                ListEmptyComponent={
-                    selectedId && !arrLoading ? (
-                        <Text style={styles.empty}>Aucun bus en approche.</Text>
-                    ) : null
-                }
+            <StreetScene
+                key={stop?.stop_id ?? "none"}
+                arrivals={arrivals}
+                selectedKey={busKey}
+                onSelect={setPickedBusKey}
             />
-        </SafeAreaView>
+
+            <SafeAreaView edges={["bottom"]} style={styles.panel}>
+                <ScrollView contentContainerStyle={styles.panelContent}>
+                    {renderAnswer()}
+
+                    {arrivals.length > 0 && (
+                        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed}>
+                            <View style={styles.buses} accessibilityRole="radiogroup">
+                                {arrivals.map((a) => {
+                                    const key = arrivalKey(a);
+                                    const selected = key === busKey;
+                                    return (
+                                        <TouchableOpacity
+                                            key={key}
+                                            style={[styles.bus, selected && styles.busSelected]}
+                                            onPress={() => setPickedBusKey(key)}
+                                            accessibilityRole="radio"
+                                            accessibilityState={{checked: selected}}
+                                            accessibilityLabel={[
+                                                a.line_name,
+                                                a.direction && `direction ${a.direction}`,
+                                                formatEta(a.eta_seconds),
+                                                a.full && "complet",
+                                                `plaque ${a.plate}`,
+                                            ].filter(Boolean).join(", ")}
+                                        >
+                                            <Text style={[styles.busLine, selected && styles.busTextSelected]}>
+                                                {shortLineName(a.line_name)}
+                                            </Text>
+                                            <Text style={[styles.busEta, selected && styles.busTextSelected]}>
+                                                {a.full ? "Complet" : formatEta(a.eta_seconds)}
+                                            </Text>
+                                        </TouchableOpacity>
+                                    );
+                                })}
+                            </View>
+                        </ScrollView>
+                    )}
+
+                    {!stop && locError && (
+                        <TouchableOpacity style={styles.retry} onPress={refresh} accessibilityRole="button">
+                            <Text style={styles.retryText}>Réessayer</Text>
+                        </TouchableOpacity>
+                    )}
+
+                    {otherStops.length > 0 && (
+                        <View style={styles.others}>
+                            <Text style={styles.othersTitle}>Voir la rue depuis un autre arrêt</Text>
+                            {otherStops.map((s) => (
+                                <TouchableOpacity
+                                    key={s.stop_id}
+                                    style={styles.other}
+                                    onPress={() => {
+                                        setPickedStopId(s.stop_id);
+                                        setPickedBusKey(null);
+                                    }}
+                                    accessibilityRole="button"
+                                >
+                                    <Text style={styles.otherName} numberOfLines={1}>{s.name}</Text>
+                                    <Text style={styles.otherDistance}>{formatDistance(s.distanceMeters)}</Text>
+                                </TouchableOpacity>
+                            ))}
+                        </View>
+                    )}
+                </ScrollView>
+            </SafeAreaView>
+
+            <StatusBar style="auto"/>
+        </View>
     );
 }
 
+const GUTTER = 20;
+
 const createStyles = (c: Theme) => StyleSheet.create({
-    safe: {flex: 1, backgroundColor: c.screen, paddingHorizontal: 20},
-    header: {paddingTop: 16, paddingBottom: 8},
-    back: {color: "#fff", fontSize: 16, marginBottom: 8},
-    title: {color: "#fff", fontSize: 26, fontWeight: "800"},
-    section: {
-        color: "#fff",
-        fontSize: 14,
-        fontWeight: "700",
-        marginTop: 20,
-        marginBottom: 8,
-        opacity: 0.85,
-    },
-    stopRow: {
-        flexDirection: "row",
-        justifyContent: "space-between",
-        backgroundColor: "rgba(255,255,255,0.15)",
-        borderRadius: 12,
-        padding: 14,
-        marginBottom: 8,
-    },
-    stopRowActive: {backgroundColor: c.selected},
-    stopName: {fontSize: 15, fontWeight: "600", color: c.cardText},
-    stopDist: {fontSize: 14, color: c.cardMuted},
-    refresh: {color: "#fff", textDecorationLine: "underline", marginTop: 4},
-    arrivalRow: {
+    screen: {flex: 1, backgroundColor: c.card},
+    header: {flexDirection: "row", alignItems: "flex-start", paddingHorizontal: 8, paddingTop: 8},
+    iconButton: {width: 48, height: 48, alignItems: "center", justifyContent: "center"},
+    stopInfo: {flex: 1, alignItems: "center", paddingTop: 6},
+    stopName: {fontSize: 22, lineHeight: 28, textAlign: "center", color: c.cardText, fontFamily: "MPLUS1p-Bold"},
+    walk: {marginTop: 2, fontSize: 14, color: c.cardText},
+    panel: {flex: 1, backgroundColor: c.card},
+    panelContent: {paddingHorizontal: GUTTER, paddingTop: 20, paddingBottom: 24, gap: 20},
+    loader: {height: 72},
+    headline: {fontSize: 32, lineHeight: 40, color: c.cardText, fontFamily: "MPLUS1p-Bold"},
+    detail: {marginTop: 4, fontSize: 16, lineHeight: 22, color: c.cardMuted},
+    stale: {marginTop: 6, fontSize: 13, color: c.alertText},
+    bleed: {marginHorizontal: -GUTTER, flexGrow: 0},
+    buses: {flexDirection: "row", gap: 10, paddingHorizontal: GUTTER},
+    bus: {
+        minHeight: 48,
         flexDirection: "row",
         alignItems: "center",
-        backgroundColor: c.card,
-        borderRadius: 12,
-        padding: 14,
-        marginBottom: 8,
+        gap: 10,
+        paddingHorizontal: 16,
+        borderRadius: 24,
+        borderWidth: 1,
+        borderColor: c.separator,
     },
-    lineName: {fontSize: 16, fontWeight: "700", color: c.cardText},
-    plate: {fontSize: 13, color: c.cardMuted, marginTop: 2},
-    eta: {fontSize: 20, fontWeight: "800", color: c.accent},
-    error: {color: "#fff", backgroundColor: "rgba(0,0,0,0.25)", padding: 10, borderRadius: 8},
-    empty: {color: "#fff", opacity: 0.85, marginTop: 8},
+    busSelected: {backgroundColor: c.brand, borderColor: c.brand},
+    busLine: {fontSize: 18, color: c.accent, fontFamily: "MPLUS1p-Bold"},
+    busEta: {fontSize: 15, color: c.cardText},
+    busTextSelected: {color: "#FFFFFF"},
+    retry: {
+        alignSelf: "flex-start",
+        minHeight: 48,
+        paddingHorizontal: 24,
+        borderRadius: 24,
+        backgroundColor: c.brand,
+        justifyContent: "center",
+    },
+    retryText: {color: "#FFFFFF", fontSize: 16, fontWeight: "700"},
+    others: {marginTop: 4},
+    othersTitle: {fontSize: 14, color: c.cardMuted, marginBottom: 4},
+    other: {
+        minHeight: 48,
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "space-between",
+        gap: 12,
+        borderTopWidth: StyleSheet.hairlineWidth,
+        borderTopColor: c.separator,
+    },
+    otherName: {flexShrink: 1, fontSize: 16, fontWeight: "600", color: c.cardText},
+    otherDistance: {fontSize: 14, color: c.cardMuted},
 });
