@@ -1,4 +1,4 @@
-import {StyleSheet, Text, View} from "react-native";
+import {Pressable, StyleSheet, Text, View} from "react-native";
 import type {Arrival} from "../../api/arrivalsService";
 import {type Theme, useThemedStyles} from "../../theme/useTheme";
 import {wy} from "../../theme/wy";
@@ -8,9 +8,10 @@ import {shortLineName} from "../../utils/line";
 type BusRowProps = {
     arrival: Arrival;
     first?: boolean;
+    onPress: () => void;
 };
 
-export function BusRow({arrival, first = false}: BusRowProps) {
+export function BusRow({arrival, first = false, onPress}: BusRowProps) {
     const {styles} = useThemedStyles(createStyles);
     const {line_name, direction, plate, eta_seconds, full = false} = arrival;
     const eta = formatEta(eta_seconds);
@@ -25,7 +26,12 @@ export function BusRow({arrival, first = false}: BusRowProps) {
         .join(", ");
 
     return (
-        <View style={[styles.row, !first && styles.separator]} accessible accessibilityLabel={label}>
+        <Pressable
+            style={({pressed}) => [styles.row, !first && styles.separator, pressed && styles.pressed]}
+            onPress={onPress}
+            accessibilityRole="button"
+            accessibilityLabel={label}
+        >
             <View style={[styles.badge, full && styles.badgeFull]}>
                 <Text style={styles.badgeText} numberOfLines={1}>
                     {shortLineName(line_name)}
@@ -41,7 +47,7 @@ export function BusRow({arrival, first = false}: BusRowProps) {
                 </View>
             </View>
             <Text style={[styles.eta, full && styles.muted]}>{eta}</Text>
-        </View>
+        </Pressable>
     );
 }
 
@@ -52,6 +58,7 @@ const createStyles = (c: Theme) => StyleSheet.create({
         gap: 12,
         paddingVertical: 12,
     },
+    pressed: {opacity: 0.6},
     separator: {
         borderTopWidth: StyleSheet.hairlineWidth,
         borderTopColor: c.separator,

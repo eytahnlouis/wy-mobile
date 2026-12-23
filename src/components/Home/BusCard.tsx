@@ -1,16 +1,23 @@
-import {ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View} from "react-native";
+import {ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View} from "react-native";
 import {useFonts} from "expo-font";
+import {router} from "expo-router";
+import {Feather} from "@expo/vector-icons";
 import {useAllStops} from "../../hooks/useAllStops";
 import {useArrivals} from "../../hooks/useArrivals";
 import {useNearestStops} from "../../hooks/useNearestStops";
 import {type Theme, useThemedStyles} from "../../theme/useTheme";
 import {wy} from "../../theme/wy";
+import {arrivalKey} from "../../utils/departure";
 import {formatDistance} from "../../utils/geo";
 import {BusRow} from "./BusRow";
 
-/** Prochains bus à l'arrêt le plus proche. */
+// `navigate` plutôt que `push` : un double appui n'empile pas deux fois l'écran
+const openPassenger = (bus?: string) =>
+    router.navigate({pathname: "/passenger", params: bus ? {bus} : {}});
+
+/** Prochains bus à l'arrêt le plus proche. Toucher la carte ouvre l'écran détaillé. */
 export function BusCard() {
-    const {styles} = useThemedStyles(createStyles);
+    const {c, styles} = useThemedStyles(createStyles);
     // On n'attend pas le chargement : les horaires s'affichent d'abord en police système.
     useFonts({
         "ZenDots-Regular": require("@/assets/fonts/ZenDots-Regular.ttf"),
@@ -58,9 +65,10 @@ export function BusCard() {
                 <ScrollView style={styles.list}>
                     {arrivals.map((arrival, i) => (
                         <BusRow
-                            key={`${arrival.line_name}-${arrival.plate}`}
+                            key={arrivalKey(arrival)}
                             arrival={arrival}
                             first={i === 0}
+                            onPress={() => openPassenger(arrivalKey(arrival))}
                         />
                     ))}
                 </ScrollView>
@@ -69,15 +77,22 @@ export function BusCard() {
     };
 
     return (
-        <View style={styles.card}>
-            <View style={styles.header}>
-                <Text style={styles.title} numberOfLines={1} accessibilityRole="header">
+        // Non accessible elle-même, pour laisser l'en-tête et chaque bus lisibles séparément
+        <Pressable style={styles.card} onPress={() => openPassenger()} accessible={false}>
+            <Pressable
+                style={styles.header}
+                onPress={() => openPassenger()}
+                accessibilityRole="button"
+                accessibilityLabel={stop ? `Prochains bus à ${stop.name}` : "Prochains bus"}
+            >
+                <Text style={styles.title} numberOfLines={1}>
                     {stop?.name ?? "Prochains bus"}
                 </Text>
                 {stop && <Text style={styles.distance}>{formatDistance(stop.distanceMeters)}</Text>}
-            </View>
+                <Feather name="chevron-right" size={22} color={c.cardMuted} style={styles.chevron}/>
+            </Pressable>
             {renderContent()}
-        </View>
+        </Pressable>
     );
 }
 
@@ -116,7 +131,7 @@ const createStyles = (c: Theme) => StyleSheet.create({
     },
     header: {
         flexDirection: "row",
-        alignItems: "baseline",
+        alignItems: "center",
         gap: 8,
     },
     title: {
@@ -125,6 +140,7 @@ const createStyles = (c: Theme) => StyleSheet.create({
         color: c.cardText,
         fontFamily: "MPLUS1p-Bold",
     },
+    chevron: {marginLeft: "auto"},
     distance: {
         flexShrink: 0,
         fontSize: 13,

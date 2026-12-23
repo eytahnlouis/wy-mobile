@@ -3,7 +3,7 @@ import {ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View}
 import {SafeAreaView} from "react-native-safe-area-context";
 import {StatusBar} from "expo-status-bar";
 import {useFonts} from "expo-font";
-import {router} from "expo-router";
+import {router, useLocalSearchParams} from "expo-router";
 import {Feather} from "@expo/vector-icons";
 import {skyColor, StreetScene} from "../components/Passenger/StreetScene";
 import {useAllStops} from "../hooks/useAllStops";
@@ -28,7 +28,9 @@ export default function PassengerScreen() {
     const {stops, loading: stopsLoading, error: stopsError} = useAllStops();
     const {nearest, loading: locLoading, error: locError, refresh} = useNearestStops(stops);
     const [pickedStopId, setPickedStopId] = useState<string | null>(null);
-    const [pickedBusKey, setPickedBusKey] = useState<string | null>(null);
+    // Bus touché sur la carte de l'accueil, s'il y en a un
+    const {bus: initialBusKey} = useLocalSearchParams<{ bus?: string }>();
+    const [pickedBusKey, setPickedBusKey] = useState<string | null>(initialBusKey ?? null);
 
     // Tant que rien n'est choisi : l'arrêt le plus proche, et le premier bus qu'on peut avoir
     const stop = nearest.find((s) => s.stop_id === pickedStopId) ?? nearest[0];
