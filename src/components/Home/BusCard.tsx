@@ -1,6 +1,6 @@
 import {ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View} from "react-native";
 import {router} from "expo-router";
-import {Feather} from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import {useAllStops} from "../../hooks/useAllStops";
 import {useArrivals} from "../../hooks/useArrivals";
 import {useNearestStops} from "../../hooks/useNearestStops";

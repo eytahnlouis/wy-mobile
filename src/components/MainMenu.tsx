@@ -2,7 +2,7 @@ import {type ComponentProps, useEffect, useState} from "react";
 import {Alert, Modal, Pressable, StyleSheet, Text, TouchableOpacity, View} from "react-native";
 import {useSafeAreaInsets} from "react-native-safe-area-context";
 import {usePathname, useRouter} from "expo-router";
-import {Feather} from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import {login} from "../api/authService";
 import {BURGER_RIGHT, BURGER_TOP, HamburgerButton} from "./MenuControls";
 import {useMessages} from "../i18n";

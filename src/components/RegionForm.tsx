@@ -1,6 +1,6 @@
 import {useState} from "react";
 import {StyleSheet, Text, TouchableOpacity, View} from "react-native";
-import {Feather} from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import {useKnownRegions} from "../hooks/useKnownRegions";
 import {useMessages} from "../i18n";
 import {type Theme, useThemedStyles} from "../theme/useTheme";

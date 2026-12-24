@@ -1,7 +1,7 @@
 import React, {useCallback, useEffect, useState} from "react";
 import {Alert, AppState, Linking, StyleSheet, Text, TouchableOpacity, View} from "react-native";
 import {useRouter} from "expo-router";
-import {Feather} from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import Constants from "expo-constants";
 import * as Location from "expo-location";
 import {isAxiosError} from "axios";

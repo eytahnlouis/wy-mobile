@@ -4,7 +4,7 @@ import MapView, {Marker} from "react-native-maps";
 import {SafeAreaView} from "react-native-safe-area-context";
 import {StatusBar} from "expo-status-bar";
 import {useRouter} from "expo-router";
-import {Feather} from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import {login} from "../api/authService";
 import {DestinationPicker} from "../components/DestinationPicker";
 import {DriverControls} from "../components/DriverController";

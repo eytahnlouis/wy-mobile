@@ -3,7 +3,7 @@ import {ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View}
 import {SafeAreaView} from "react-native-safe-area-context";
 import {StatusBar} from "expo-status-bar";
 import {router, useLocalSearchParams} from "expo-router";
-import {Feather} from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import {skyColor, StreetScene} from "../components/Passenger/StreetScene";
 import {useAllStops} from "../hooks/useAllStops";
 import {useArrivals} from "../hooks/useArrivals";
