@@ -1,4 +1,5 @@
 import apiClient from "./client";
+import {getRegion, REGION_PARAM} from "../config/region";
 import type {StopPoint} from "../utils/geo";
 
 export interface Arrival {
@@ -57,7 +58,9 @@ const mockArrivals = (stopId: string): StopArrivals => {
 export const arrivalsService = {
     getByStop: async (stopId: string): Promise<StopArrivals> => {
         if (USE_MOCK_ARRIVALS) return mockArrivals(stopId);
-        const response = await apiClient.get(`/stops/${stopId}/arrivals/`);
+        const response = await apiClient.get(`/stops/${stopId}/arrivals/`, {
+            params: {[REGION_PARAM]: getRegion()},
+        });
         return response.data;
     },
 };
