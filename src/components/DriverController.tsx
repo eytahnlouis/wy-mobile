@@ -2,6 +2,8 @@ import React, {useCallback, useEffect, useRef} from "react";
 import {Alert, StyleSheet, Text, TouchableOpacity, View} from "react-native";
 import * as Location from "expo-location";
 import useTracking, {TrackingMessage} from "../hooks/useTracking";
+import {type Messages, useMessages} from "../i18n";
+import {type Theme, useThemedStyles} from "../theme/useTheme";
 import {wy} from "../theme/wy";
 
 interface DriverControlsProps {
@@ -13,25 +15,29 @@ interface DriverControlsProps {
     busLineId: string | null;
 }
 
-const SERVER_ERRORS: Record<string, string> = {
-    authentication_required: "Votre session a expiré. Reconnectez-vous pour partager votre position.",
-    forbidden: "Votre compte n'est pas encore validé comme conducteur.",
-    region_denied: "Cette ligne n'est pas dans votre région.",
-};
+type ServerErrorCode = keyof Messages["driver"]["serverErrors"];
 
 /** Maquette p.2 / p.8 — bouton PLEIN, barre verte et bouton START / STOP. */
 export const DriverControls = ({isTracking, setIsTracking, isFull, setIsFull, busLineId}: DriverControlsProps) => {
+    const {styles} = useThemedStyles(createStyles);
+    const t = useMessages();
     const lastCoords = useRef<{ latitude: number; longitude: number } | null>(null);
     const isFullRef = useRef(isFull);
+    // Lu dans le suivi GPS, qui ne doit pas redémarrer au changement de langue
+    const tRef = useRef(t);
+    useEffect(() => {
+        tRef.current = t;
+    }, [t]);
 
     const handleMessage = useCallback(
         (msg: TrackingMessage) => {
-            if (msg.type === "error" && SERVER_ERRORS[msg.code]) {
+            const text = msg.type === "error" && t.driver.serverErrors[msg.code as ServerErrorCode];
+            if (text) {
                 setIsTracking(false);
-                Alert.alert("Partage interrompu", SERVER_ERRORS[msg.code]);
+                Alert.alert(t.driver.sharingStopped, text);
             }
         },
-        [setIsTracking],
+        [setIsTracking, t],
     );
 
     const {sendLocation, isConnected} = useTracking({busLineId, onBusUpdate: handleMessage});
@@ -45,7 +51,7 @@ export const DriverControls = ({isTracking, setIsTracking, isFull, setIsFull, bu
         (async () => {
             const {status} = await Location.requestForegroundPermissionsAsync();
             if (status !== "granted") {
-                Alert.alert("Localisation refusée", "Autorisez la localisation pour démarrer le trajet.");
+                Alert.alert(tRef.current.driver.locationDenied, tRef.current.driver.locationDeniedDetail);
                 setIsTracking(false);
                 return;
             }
@@ -76,7 +82,7 @@ export const DriverControls = ({isTracking, setIsTracking, isFull, setIsFull, bu
 
     const toggleTracking = () => {
         if (!busLineId) {
-            Alert.alert("Destination", "Choisissez d'abord votre destination.");
+            Alert.alert(t.driver.destination, t.driver.chooseDestinationFirst);
             return;
         }
         setIsTracking(!isTracking);
@@ -90,7 +96,7 @@ export const DriverControls = ({isTracking, setIsTracking, isFull, setIsFull, bu
                 accessibilityRole="switch"
                 accessibilityState={{checked: isFull}}
             >
-                <Text style={[styles.fullText, isFull && styles.fullTextActive]}>PLEIN</Text>
+                <Text style={[styles.fullText, isFull && styles.fullTextActive]}>{t.driver.full}</Text>
             </TouchableOpacity>
 
             <View style={styles.barRow} pointerEvents="box-none">
@@ -104,14 +110,14 @@ export const DriverControls = ({isTracking, setIsTracking, isFull, setIsFull, bu
                 </TouchableOpacity>
             </View>
 
-            {isTracking && !isConnected && <Text style={styles.offline}>Connexion au serveur…</Text>}
+            {isTracking && !isConnected && <Text style={styles.offline}>{t.driver.connecting}</Text>}
         </View>
     );
 };
 
 const CIRCLE = 100;
 
-const styles = StyleSheet.create({
+const createStyles = (c: Theme) => StyleSheet.create({
     container: {
         alignItems: "center",
     },
@@ -119,7 +125,7 @@ const styles = StyleSheet.create({
         width: "48%",
         height: 54,
         borderRadius: 27,
-        backgroundColor: wy.pillGrey,
+        backgroundColor: c.surface,
         alignItems: "center",
         justifyContent: "center",
         marginBottom: 24,
@@ -129,9 +135,9 @@ const styles = StyleSheet.create({
         shadowRadius: 8,
         elevation: 6,
     },
-    fullPillActive: {backgroundColor: wy.black},
-    fullText: {fontSize: 22, fontWeight: "800", letterSpacing: 1, color: wy.black},
-    fullTextActive: {color: wy.white},
+    fullPillActive: {backgroundColor: c.text},
+    fullText: {fontSize: 22, fontWeight: "800", letterSpacing: 1, color: c.text},
+    fullTextActive: {color: c.textInverse},
     barRow: {
         width: "100%",
         height: CIRCLE,
@@ -143,7 +149,7 @@ const styles = StyleSheet.create({
         left: 0,
         right: 0,
         height: 18,
-        backgroundColor: wy.lineGreen,
+        backgroundColor: c.line,
     },
     startStop: {
         width: CIRCLE,
@@ -160,5 +166,5 @@ const styles = StyleSheet.create({
     },
     disabled: {opacity: 0.6},
     startStopText: {color: wy.white, fontSize: 22, fontWeight: "800"},
-    offline: {marginTop: 6, fontSize: 12, fontWeight: "600", color: wy.black},
+    offline: {marginTop: 6, fontSize: 12, fontWeight: "600", color: c.text},
 });

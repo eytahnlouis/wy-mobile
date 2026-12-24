@@ -3,7 +3,8 @@ import {StyleSheet, Text, TextInput, TouchableOpacity, View} from "react-native"
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {Feather} from "@expo/vector-icons";
 import {BusLine, useBusLines} from "../hooks/useBusLines";
-import {wy} from "../theme/wy";
+import {useMessages} from "../i18n";
+import {type Theme, useThemedStyles} from "../theme/useTheme";
 
 const RECENTS_KEY = "recent_destinations";
 const MAX_RECENTS = 3;
@@ -27,6 +28,8 @@ type DestinationPickerProps = {
  * Maquette p.7 : au toucher, elle s'ouvre en recherche avec les destinations récentes.
  */
 export function DestinationPicker({selectedLineId, onSelect, disabled = false, open, onOpenChange}: DestinationPickerProps) {
+    const {c, styles} = useThemedStyles(createStyles);
+    const t = useMessages();
     const {lines, loading, error} = useBusLines();
     const setOpen = onOpenChange;
     const [query, setQuery] = useState("");
@@ -44,7 +47,7 @@ export function DestinationPicker({selectedLineId, onSelect, disabled = false, o
         const q = normalize(query);
         if (q) {
             return {
-                title: "Lignes",
+                title: t.driver.lines,
                 items: lines.filter((l) => normalize(l.name).includes(q)).slice(0, MAX_RESULTS),
             };
         }
@@ -52,9 +55,9 @@ export function DestinationPicker({selectedLineId, onSelect, disabled = false, o
             .map((id) => lines.find((l) => l.id === id))
             .filter((l): l is BusLine => !!l);
         return recents.length
-            ? {title: "Destinations récentes", items: recents}
-            : {title: "Lignes", items: lines.slice(0, MAX_RESULTS)};
-    }, [query, lines, recentIds]);
+            ? {title: t.driver.recentDestinations, items: recents}
+            : {title: t.driver.lines, items: lines.slice(0, MAX_RESULTS)};
+    }, [query, lines, recentIds, t]);
 
     const choose = (line: BusLine) => {
         const next = [line.id, ...recentIds.filter((id) => id !== line.id)].slice(0, MAX_RECENTS);
@@ -71,12 +74,12 @@ export function DestinationPicker({selectedLineId, onSelect, disabled = false, o
                 style={[styles.pill, disabled && styles.locked]}
                 onPress={() => setOpen(true)}
                 disabled={disabled || loading}
-                accessibilityLabel="Choisir la destination"
+                accessibilityLabel={t.driver.chooseDestination}
             >
                 <Text style={styles.pillText} numberOfLines={1}>
-                    {loading ? "Chargement…" : selectedLine ? selectedLine.name : "Destination"}
+                    {loading ? t.driver.loading : selectedLine ? selectedLine.name : t.driver.destination}
                 </Text>
-                <Feather name="arrow-up" size={24} color={wy.black}/>
+                <Feather name="arrow-up" size={24} color={c.text}/>
             </TouchableOpacity>
         );
     }
@@ -89,8 +92,8 @@ export function DestinationPicker({selectedLineId, onSelect, disabled = false, o
                     onChangeText={setQuery}
                     autoFocus
                     autoCorrect={false}
-                    placeholder="Destination"
-                    placeholderTextColor={wy.placeholder}
+                    placeholder={t.driver.destination}
+                    placeholderTextColor={c.textMuted}
                     returnKeyType="search"
                     onSubmitEditing={() => items[0] && choose(items[0])}
                 />
@@ -100,12 +103,12 @@ export function DestinationPicker({selectedLineId, onSelect, disabled = false, o
                         <Text style={styles.itemText} numberOfLines={1}>{line.name}</Text>
                     </TouchableOpacity>
                 ))}
-                {!items.length && <Text style={styles.empty}>{error ?? "Aucune ligne trouvée"}</Text>}
+                {!items.length && <Text style={styles.empty}>{error ? t.errors[error] : t.driver.noLine}</Text>}
         </View>
     );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (c: Theme) => StyleSheet.create({
     pill: {
         width: "52%",
         height: 48,
@@ -113,14 +116,14 @@ const styles = StyleSheet.create({
         paddingRight: 18,
         borderTopRightRadius: 24,
         borderBottomRightRadius: 24,
-        backgroundColor: wy.pillGrey,
+        backgroundColor: c.surface,
         flexDirection: "row",
         alignItems: "center",
         justifyContent: "space-between",
         gap: 8,
     },
     locked: {opacity: 0.85},
-    pillText: {flexShrink: 1, fontSize: 18, fontWeight: "600", color: wy.black},
+    pillText: {flexShrink: 1, fontSize: 18, fontWeight: "600", color: c.text},
     panel: {
         width: "52%",
         paddingTop: 10,
@@ -128,13 +131,13 @@ const styles = StyleSheet.create({
         paddingHorizontal: 14,
         borderTopRightRadius: 24,
         borderBottomRightRadius: 24,
-        backgroundColor: wy.pillGrey,
+        backgroundColor: c.surface,
     },
     search: {
         textAlign: "center",
         fontSize: 20,
         fontWeight: "600",
-        color: wy.black,
+        color: c.text,
         paddingVertical: 6,
     },
     sectionTitle: {
@@ -142,9 +145,9 @@ const styles = StyleSheet.create({
         marginBottom: 4,
         fontSize: 12,
         fontWeight: "600",
-        color: wy.green,
+        color: c.accent,
     },
     item: {paddingVertical: 4, paddingLeft: 10},
-    itemText: {fontSize: 14, fontWeight: "500", color: wy.black},
-    empty: {paddingLeft: 10, fontSize: 12, color: wy.placeholder},
+    itemText: {fontSize: 14, fontWeight: "500", color: c.text},
+    empty: {paddingLeft: 10, fontSize: 12, color: c.textMuted},
 });

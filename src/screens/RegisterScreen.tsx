@@ -1,42 +1,37 @@
 import React, {useState} from "react";
-import {
-    ActivityIndicator,
-    Alert,
-    KeyboardAvoidingView,
-    Platform,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-} from "react-native";
-import {SafeAreaView} from "react-native-safe-area-context";
+import {Alert, StyleSheet, View} from "react-native";
 import {useRouter} from "expo-router";
 import {login} from "../api/authService";
-import {PillInput} from "../components/ui/PillInput";
-import {WyLogo} from "../components/ui/WyLogo";
-import {wy} from "../theme/wy";
+import {BUS_HEIGHT, BusFront} from "../components/Passenger/BusFront";
+import {Button} from "../components/ui/Button";
+import {FormScreen} from "../components/ui/FormScreen";
+import {TextField} from "../components/ui/TextField";
+import {useColorScheme} from "../hooks/use-color-scheme";
+import {type Messages, useMessages} from "../i18n";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** Transforme les erreurs DRF ({champ: [messages]}) en un texte lisible. */
-function formatApiErrors(data: unknown): string {
-    if (!data || typeof data !== "object") return "Veuillez réessayer.";
+function formatApiErrors(data: unknown, t: Messages): string {
+    if (!data || typeof data !== "object") return t.register.tryAgain;
     const labels: Record<string, string> = {
-        username: "Adresse mail",
-        email: "Adresse mail",
-        password: "Mot de passe",
-        license_plate: "Plaque",
+        username: t.common.email,
+        email: t.common.email,
+        password: t.common.password,
+        license_plate: t.register.plate,
     };
     return Object.entries(data as Record<string, unknown>)
         .map(([field, messages]) => {
             const text = Array.isArray(messages) ? messages.join(" ") : String(messages);
-            return labels[field] ? `${labels[field]} : ${text}` : text;
+            return labels[field] ? t.register.fieldError(labels[field], text) : text;
         })
         .join("\n");
 }
 
 /** Maquette p.3 — Inscription conducteur. */
 export default function RegisterScreen() {
+    const t = useMessages();
+    const night = useColorScheme() === "dark";
     const router = useRouter();
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -46,15 +41,15 @@ export default function RegisterScreen() {
 
     const handleRegister = async () => {
         if (!EMAIL_RE.test(email.trim())) {
-            Alert.alert("Erreur", "Veuillez saisir une adresse mail valide.");
+            Alert.alert(t.common.error, t.register.invalidEmail);
             return;
         }
         if (!password || password !== confirm) {
-            Alert.alert("Erreur", "Les mots de passe ne correspondent pas.");
+            Alert.alert(t.common.error, t.register.passwordMismatch);
             return;
         }
         if (!plate.trim()) {
-            Alert.alert("Erreur", "La plaque d'immatriculation est obligatoire.");
+            Alert.alert(t.common.error, t.register.plateRequired);
             return;
         }
 
@@ -62,108 +57,68 @@ export default function RegisterScreen() {
         try {
             await login.register({email: email.trim(), password, license_plate: plate.trim()});
             Alert.alert(
-                "Compte créé",
-                "Un administrateur va vérifier votre plaque et activer votre accès conducteur. Vous pouvez déjà vous connecter.",
+                t.register.created,
+                t.register.createdDetail,
                 [{text: "OK", onPress: () => router.replace("/login")}],
             );
         } catch (error: any) {
-            Alert.alert("Inscription impossible", formatApiErrors(error?.response?.data));
+            Alert.alert(t.register.failed, formatApiErrors(error?.response?.data, t));
         } finally {
             setLoading(false);
         }
     };
 
     return (
-        <SafeAreaView style={styles.screen}>
-            <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-                <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-                    <WyLogo style={styles.logo}/>
+        <FormScreen title={t.register.title} subtitle={t.register.subtitle}>
+            <TextField
+                label={t.common.email}
+                value={email}
+                onChangeText={setEmail}
+                autoCapitalize="none"
+                autoCorrect={false}
+                keyboardType="email-address"
+                autoComplete="email"
+                textContentType="username"
+            />
+            <TextField
+                label={t.common.password}
+                value={password}
+                onChangeText={setPassword}
+                secureTextEntry
+                autoCapitalize="none"
+                autoComplete="new-password"
+                textContentType="newPassword"
+            />
+            <TextField
+                label={t.register.confirmPassword}
+                value={confirm}
+                onChangeText={setConfirm}
+                secureTextEntry
+                autoCapitalize="none"
+                textContentType="newPassword"
+            />
+            <TextField
+                label={t.register.plate}
+                value={plate}
+                onChangeText={(text) => setPlate(text.toUpperCase())}
+                autoCapitalize="characters"
+                autoCorrect={false}
+            />
 
-                    <PillInput
-                        containerStyle={styles.field}
-                        placeholder="Adresse mail:"
-                        value={email}
-                        onChangeText={setEmail}
-                        autoCapitalize="none"
-                        autoCorrect={false}
-                        keyboardType="email-address"
-                        autoComplete="email"
-                        textContentType="username"
-                    />
-                    <PillInput
-                        containerStyle={styles.field}
-                        placeholder="Mot de passe:"
-                        value={password}
-                        onChangeText={setPassword}
-                        secureTextEntry
-                        autoComplete="new-password"
-                        textContentType="newPassword"
-                    />
-                    <PillInput
-                        containerStyle={styles.field}
-                        placeholder="Confirmer le mot de passe:"
-                        value={confirm}
-                        onChangeText={setConfirm}
-                        secureTextEntry
-                        textContentType="newPassword"
-                    />
-                    <PillInput
-                        containerStyle={styles.field}
-                        placeholder="Plaque d’immatriculation:"
-                        value={plate}
-                        onChangeText={(text) => setPlate(text.toUpperCase())}
-                        autoCapitalize="characters"
-                        autoCorrect={false}
-                    />
+            {/* Son bus, tel que les passagers le verront : la plaque s'écrit en direct */}
+            <View style={styles.bus} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+                <BusFront lineName="wy@" plate={plate.trim() || "??-???-??"} night={night}/>
+            </View>
 
-                    <TouchableOpacity
-                        style={[styles.goButton, loading && styles.disabled]}
-                        onPress={handleRegister}
-                        disabled={loading}
-                    >
-                        {loading ? <ActivityIndicator color={wy.black}/> : <Text style={styles.goText}>GO!</Text>}
-                    </TouchableOpacity>
-
-                    <TouchableOpacity onPress={() => router.replace("/login")} hitSlop={8}>
-                        <Text style={styles.loginLink}>Déjà un compte ? Se connecter</Text>
-                    </TouchableOpacity>
-                </ScrollView>
-            </KeyboardAvoidingView>
-        </SafeAreaView>
+            <View style={styles.actions}>
+                <Button label={t.register.submit} onPress={handleRegister} loading={loading}/>
+                <Button variant="text" label={t.register.login} onPress={() => router.replace("/login")}/>
+            </View>
+        </FormScreen>
     );
 }
 
 const styles = StyleSheet.create({
-    screen: {flex: 1, backgroundColor: wy.green},
-    flex: {flex: 1},
-    content: {paddingBottom: 40},
-    logo: {marginTop: 24, marginLeft: 28, marginBottom: 50},
-    field: {marginBottom: 58},
-    goButton: {
-        marginTop: 50,
-        alignSelf: "center",
-        width: 150,
-        height: 48,
-        borderRadius: 24,
-        backgroundColor: wy.offWhite,
-        alignItems: "center",
-        justifyContent: "center",
-    },
-    goText: {
-        fontSize: 24,
-        fontWeight: "900",
-        color: wy.black,
-        textShadowColor: "rgba(0,0,0,0.35)",
-        textShadowOffset: {width: 0, height: 3},
-        textShadowRadius: 4,
-    },
-    disabled: {opacity: 0.6},
-    loginLink: {
-        marginTop: 24,
-        textAlign: "center",
-        color: wy.white,
-        fontSize: 13,
-        fontWeight: "600",
-        textDecorationLine: "underline",
-    },
+    bus: {height: BUS_HEIGHT, alignItems: "center"},
+    actions: {gap: 8},
 });

@@ -11,8 +11,15 @@
     "infoPlist": {
       "NSLocationWhenInUseUsageDescription": "wy@ a besoin de votre position pour vous montrer les bus à proximité."
     },
+    "locales": {
+      "fr": "./languages/fr.json",
+      "en": "./languages/en.json"
+    },
     "ios": {
       "supportsTablet": true,
+      "infoPlist": {
+        "CFBundleAllowMixedLocalizations": true
+      },
       "bundleIdentifier": "com.anonymous.wy-mobile"
     },
     "android": {
@@ -55,7 +62,8 @@
           "locationAlwaysAndWhenInUsePermission": "wy@ a besoin de votre position pour afficher les bus à proximité."
         }
       ],
-      "expo-font"
+      "expo-font",
+      "expo-localization"
     ],
     "experiments": {
       "typedRoutes": true,

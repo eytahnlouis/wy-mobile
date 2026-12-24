@@ -9,16 +9,22 @@ import {login} from "../api/authService";
 import {DestinationPicker} from "../components/DestinationPicker";
 import {DriverControls} from "../components/DriverController";
 import {MainMenu} from "../components/MainMenu";
-import {HamburgerButton} from "../components/MenuControls";
-import {PubBanner} from "../components/ui/PubBanner";
+import {BURGER_RIGHT, BURGER_SIZE, BURGER_TOP, HamburgerButton} from "../components/MenuControls";
 import {useBusStops} from "../hooks/useBusStops";
 import {useLocation} from "../hooks/useLocation";
+import {useColorScheme} from "../hooks/use-color-scheme";
+import {dayMapStyle, nightMapStyle} from "../theme/mapStyle";
+import {useMessages} from "../i18n";
+import {type Theme, useThemedStyles} from "../theme/useTheme";
 import {wy} from "../theme/wy";
 
 /**
  * Maquette p.8 (avant le départ, START), p.2 (en trajet, STOP) et p.7 (choix de la destination).
  */
 export default function DriverScreen() {
+    const scheme = useColorScheme();
+    const {c, styles} = useThemedStyles(createStyles);
+    const t = useMessages();
     const router = useRouter();
     const mapRef = useRef<MapView>(null);
     const {location} = useLocation();
@@ -68,6 +74,7 @@ export default function DriverScreen() {
                 showsUserLocation
                 showsMyLocationButton={false}
                 showsCompass={false}
+                customMapStyle={scheme === "dark" ? nightMapStyle : dayMapStyle}
             >
                 {stops.map((lineStop) => (
                     <Marker
@@ -96,14 +103,14 @@ export default function DriverScreen() {
             {/* Même position que sur l'accueil (maquette p.5), le bouton de localisation juste dessous */}
             <SafeAreaView style={styles.rightColumn} edges={["top"]} pointerEvents="box-none">
                 <HamburgerButton onPress={() => setMenuOpen(true)}/>
-                <TouchableOpacity style={styles.locate} onPress={() => recenter()} accessibilityLabel="Me localiser">
-                    <Feather name="navigation" size={26} color={wy.black}/>
+                <TouchableOpacity style={styles.locate} onPress={() => recenter()} accessibilityLabel={t.driver.locateMe}>
+                    <Feather name="navigation" size={22} color={c.accent}/>
                 </TouchableOpacity>
             </SafeAreaView>
 
             <MainMenu visible={menuOpen} onClose={() => setMenuOpen(false)}/>
 
-            <View style={styles.bottom} pointerEvents="box-none">
+            <SafeAreaView style={styles.bottom} edges={["bottom"]} pointerEvents="box-none">
                 <DriverControls
                     busLineId={busLineId}
                     isTracking={isTracking}
@@ -111,40 +118,44 @@ export default function DriverScreen() {
                     isFull={isFull}
                     setIsFull={setIsFull}
                 />
-                <SafeAreaView edges={["bottom"]} style={styles.pubArea}>
-                    <PubBanner variant="grey"/>
-                </SafeAreaView>
-            </View>
+            </SafeAreaView>
 
-            <StatusBar style="dark"/>
+            <StatusBar style="auto"/>
         </View>
     );
 }
 
-const styles = StyleSheet.create({
-    screen: {flex: 1, backgroundColor: wy.pillGrey},
+const createStyles = (c: Theme) => StyleSheet.create({
+    screen: {flex: 1, backgroundColor: c.mapPlaceholder},
     top: {position: "absolute", top: 0, left: 0, right: 0},
     topRow: {
-        marginTop: 70,
+        // Pilule de 48 centrée sur le bouton menu
+        marginTop: BURGER_TOP + (BURGER_SIZE - 48) / 2,
         flexDirection: "row",
         alignItems: "flex-start",
         justifyContent: "space-between",
     },
     rightColumn: {
         position: "absolute",
-        right: 26,
-        top: 40,
+        right: BURGER_RIGHT,
+        top: BURGER_TOP,
         alignItems: "center",
-        gap: 16,
+        gap: 12,
     },
     locate: {
-        width: 50,
-        height: 50,
-        borderRadius: 25,
-        backgroundColor: "rgba(217, 217, 217, 0.9)",
+        width: BURGER_SIZE,
+        height: BURGER_SIZE,
+        borderRadius: BURGER_SIZE / 2,
+        borderWidth: 1,
+        borderColor: c.cardBorder,
+        backgroundColor: c.card,
         alignItems: "center",
         justifyContent: "center",
+        shadowColor: wy.black,
+        shadowOpacity: 0.18,
+        shadowRadius: 12,
+        shadowOffset: {width: 0, height: 4},
+        elevation: 6,
     },
-    bottom: {position: "absolute", left: 0, right: 0, bottom: 0},
-    pubArea: {backgroundColor: wy.pillGrey},
+    bottom: {position: "absolute", left: 0, right: 0, bottom: 24},
 });

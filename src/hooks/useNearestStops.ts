@@ -1,6 +1,7 @@
 import {useCallback, useEffect, useState} from "react";
 import * as Location from "expo-location";
 import {nearestStops, StopPoint, StopWithDistance} from "../utils/geo";
+import type {ErrorKey} from "../i18n";
 
 /**
  * Arrêts les plus proches, calculés localement : une seule position
@@ -9,7 +10,7 @@ import {nearestStops, StopPoint, StopWithDistance} from "../utils/geo";
 export function useNearestStops(stops: StopPoint[], count = 3) {
     const [nearest, setNearest] = useState<StopWithDistance[]>([]);
     const [loading, setLoading] = useState(false);
-    const [error, setError] = useState<string | null>(null);
+    const [error, setError] = useState<ErrorKey | null>(null);
 
     const refresh = useCallback(async () => {
         if (stops.length === 0) {
@@ -21,7 +22,7 @@ export function useNearestStops(stops: StopPoint[], count = 3) {
         try {
             const {status} = await Location.requestForegroundPermissionsAsync();
             if (status !== "granted") {
-                setError("Localisation refusée : choisis ton arrêt à la main.");
+                setError("locationDenied");
                 return;
             }
             const pos = await Location.getCurrentPositionAsync({
@@ -32,7 +33,7 @@ export function useNearestStops(stops: StopPoint[], count = 3) {
             );
         } catch (err) {
             console.warn("Nearest stops failed:", err);
-            setError("Impossible d'obtenir ta position.");
+            setError("position");
         } finally {
             setLoading(false);
         }

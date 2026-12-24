@@ -1,5 +1,6 @@
 import {useEffect, useState} from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import type {ErrorKey} from "../i18n";
 
 export interface BusLine {
     id: string; // UUID
@@ -14,7 +15,7 @@ const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24h, cohérent avec le cache backen
 export function useBusLines() {
     const [lines, setLines] = useState<BusLine[]>([]);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
+    const [error, setError] = useState<ErrorKey | null>(null);
 
     useEffect(() => {
         let cancelled = false;
@@ -43,9 +44,9 @@ export function useBusLines() {
                 if (cancelled) return;
                 if (cached) {
                     setLines(cached.data);
-                    setError("Liste peut-être obsolète (hors ligne)");
+                    setError("linesStale");
                 } else {
-                    setError("Impossible de charger les lignes");
+                    setError("lines");
                 }
             }
         };

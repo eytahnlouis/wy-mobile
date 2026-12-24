@@ -7,10 +7,13 @@ import {useLocation} from "../hooks/useLocation";
 import {router} from "expo-router";
 import {StatusBar} from "expo-status-bar";
 import {SafeAreaView} from "react-native-safe-area-context";
-import {HamburgerButton} from "../components/MenuControls";
+import {BURGER_RIGHT, BURGER_TOP, HamburgerButton} from "../components/MenuControls";
 import {MainMenu} from "../components/MainMenu";
+import {useColorScheme} from "../hooks/use-color-scheme";
+import {dayMapStyle, nightMapStyle} from "../theme/mapStyle";
 
 export default function HomeScreen() {
+    const scheme = useColorScheme();
     const [loading, setLoading] = useState(false);
     const [loaded] = useFonts({
         KonkhmerSleokchher: require("@/assets/fonts/KonkhmerSleokchher-Regular.ttf"),
@@ -96,8 +99,8 @@ export default function HomeScreen() {
         },
         HamburgerButton: {
             position: "absolute",
-            top: 40,
-            right: 26,
+            top: BURGER_TOP,
+            right: BURGER_RIGHT,
             zIndex: 1,
         },
 
@@ -121,6 +124,7 @@ export default function HomeScreen() {
             pitchEnabled // inclinaison
             showsUserLocation
             followsUserLocation
+            customMapStyle={scheme === "dark" ? nightMapStyle : dayMapStyle}
         />
             <SafeAreaView style={styles.HamburgerButton} edges={["top"]}>
                 <HamburgerButton onPress={() => setIsOpen(true)}/>
@@ -129,34 +133,10 @@ export default function HomeScreen() {
 
             <View style={{flex: 1, backgroundColor: "transparent"}} pointerEvents="box-none">
                 <View style={styles.card}>
-                    <BusCard
-                        buses={[
-                            {
-                                id: "1",
-                                plate: "AB-123-CD",
-                                direction: "Vers le centre-ville",
-                                minutes: 5,
-                                full: false,
-                            },
-                            {
-                                id: "2",
-                                plate: "EF-456-GH",
-                                direction: "Vers la gare",
-                                minutes: 12,
-                                full: true,
-                            },
-                            {
-                                id: "3",
-                                plate: "IJ-789-KL",
-                                direction: "Vers l'université",
-                                minutes: 18,
-                                full: false,
-                            },
-                        ]}
-                    />
+                    <BusCard/>
                 </View>
             </View>
-            <StatusBar style="dark"/>
+            <StatusBar style="auto"/>
         </View>
     );
 }

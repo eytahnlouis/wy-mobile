@@ -1,42 +1,36 @@
 import React, {useCallback, useEffect, useState} from "react";
-import {
-    ActivityIndicator,
-    Alert,
-    AppState,
-    KeyboardAvoidingView,
-    Linking,
-    Platform,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
-} from "react-native";
-import {SafeAreaView} from "react-native-safe-area-context";
+import {Alert, AppState, Linking, StyleSheet, Text, TouchableOpacity, View} from "react-native";
 import {useRouter} from "expo-router";
 import {Feather} from "@expo/vector-icons";
 import Constants from "expo-constants";
 import * as Location from "expo-location";
 import {isAxiosError} from "axios";
 import {login} from "../api/authService";
-import {PillInput} from "../components/ui/PillInput";
-import {WyLogo} from "../components/ui/WyLogo";
-import {wy} from "../theme/wy";
+import {Button} from "../components/ui/Button";
+import {FormScreen} from "../components/ui/FormScreen";
+import {TextField} from "../components/ui/TextField";
+import {SegmentedControl} from "../components/ui/SegmentedControl";
+import {type LanguagePreference, setLanguagePreference, useLanguagePreference, useMessages} from "../i18n";
+import {getThemePreference, setThemePreference} from "../theme/themePreference";
+import {type Theme, useThemedStyles} from "../theme/useTheme";
 
 type LocationAccess = "loading" | "granted" | "denied" | "undetermined";
 
-const LOCATION_LABEL: Record<LocationAccess, string> = {
-    loading: "…",
-    granted: "Autorisée",
-    denied: "Refusée",
-    undetermined: "Non demandée",
-};
+// Chaque langue est écrite dans sa langue, pour être reconnue par qui la cherche
+const LANGUAGES: { value: LanguagePreference; label: string }[] = [
+    {value: "fr", label: "Français"},
+    {value: "en", label: "English"},
+];
 
 /**
- * Paramètres : autorisations de l'app et, pour un conducteur connecté, suppression du compte.
+ * Paramètres : apparence, langue, autorisations de l'app et, pour un conducteur connecté, suppression du compte.
  * L'état des autorisations est relu au retour dans l'app, car il se change dans les Réglages du téléphone.
  */
 export default function SettingsScreen() {
+    const {c, styles} = useThemedStyles(createStyles);
+    const t = useMessages();
+    const language = useLanguagePreference();
+    const [appearance, setAppearance] = useState(getThemePreference);
     const router = useRouter();
     const [location, setLocation] = useState<LocationAccess>("loading");
     const [canAskLocation, setCanAskLocation] = useState(true);
@@ -81,21 +75,21 @@ export default function SettingsScreen() {
         try {
             await login.deleteAccount(password);
             await login.logout();
-            Alert.alert("Compte supprimé", "Votre compte et vos données de trajet ont été supprimés.");
+            Alert.alert(t.settings.deleted, t.settings.deletedDetail);
             backToHome();
         } catch (error) {
             const response = isAxiosError(error) ? error.response : undefined;
             const status = response?.status;
             if (status === 400) {
-                Alert.alert("Mot de passe incorrect", "Votre compte n'a pas été supprimé.");
+                Alert.alert(t.settings.wrongPassword, t.settings.wrongPasswordDetail);
             } else if (status === 401) {
                 await login.logout();
-                Alert.alert("Session expirée", "Reconnectez-vous pour supprimer votre compte.");
+                Alert.alert(t.settings.sessionExpired, t.settings.sessionExpiredDetail);
                 router.replace("/login");
             } else if (status === 403) {
-                Alert.alert("Suppression impossible", response?.data?.detail ?? "Ce compte ne peut pas être supprimé ici.");
+                Alert.alert(t.settings.deleteForbidden, response?.data?.detail ?? t.settings.deleteForbiddenDetail);
             } else {
-                Alert.alert("Erreur", "Impossible de joindre le serveur. Votre compte n'a pas été supprimé.");
+                Alert.alert(t.common.error, t.settings.deleteOffline);
             }
         } finally {
             setDeleting(false);
@@ -105,183 +99,138 @@ export default function SettingsScreen() {
 
     const confirmDelete = () => {
         if (!password) {
-            Alert.alert("Mot de passe requis", "Saisissez votre mot de passe pour confirmer.");
+            Alert.alert(t.settings.passwordRequired, t.settings.passwordRequiredDetail);
             return;
         }
         Alert.alert(
-            "Supprimer définitivement ?",
-            "Votre compte et votre historique de trajets seront effacés. Cette action est irréversible.",
+            t.settings.deleteConfirm,
+            t.settings.deleteConfirmDetail,
             [
-                {text: "Annuler", style: "cancel"},
-                {text: "Supprimer", style: "destructive", onPress: deleteAccount},
+                {text: t.common.cancel, style: "cancel"},
+                {text: t.settings.delete, style: "destructive", onPress: deleteAccount},
             ],
         );
     };
 
-    const locationAction = location === "undetermined" && canAskLocation ? "Autoriser" : "Réglages";
+    const locationAction = location === "undetermined" && canAskLocation ? t.settings.allow : t.settings.openSettings;
 
     return (
-        <View style={styles.screen}>
-            <SafeAreaView style={styles.flex} edges={["top", "bottom"]}>
-                <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-                    <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-                        <TouchableOpacity onPress={() => router.back()} accessibilityLabel="Retour">
-                            <WyLogo style={styles.logo}/>
-                        </TouchableOpacity>
-                        <Text style={styles.title}>Paramètres</Text>
+        <FormScreen title={t.settings.title}>
+            <View>
+                <Text style={styles.sectionTitle}>{t.settings.appearance}</Text>
+                <SegmentedControl
+                    label={t.settings.appearance}
+                    options={[
+                        {value: "auto", label: t.settings.auto},
+                        {value: "light", label: t.settings.light},
+                        {value: "dark", label: t.settings.dark},
+                    ]}
+                    value={appearance}
+                    onChange={(next) => {
+                        setAppearance(next);
+                        setThemePreference(next);
+                    }}
+                />
+            </View>
 
-                        <Text style={styles.sectionTitle}>Autorisations</Text>
+            <View>
+                <Text style={styles.sectionTitle}>{t.settings.language}</Text>
+                <SegmentedControl
+                    label={t.settings.language}
+                    options={[{value: "auto", label: t.settings.auto}, ...LANGUAGES]}
+                    value={language}
+                    onChange={setLanguagePreference}
+                />
+            </View>
+
+            <View>
+                <Text style={styles.sectionTitle}>{t.settings.permissions}</Text>
+                <TouchableOpacity
+                    style={styles.row}
+                    onPress={handleLocation}
+                    disabled={location === "loading"}
+                    accessibilityRole="button"
+                    accessibilityLabel={t.settings.locationLabel(t.settings.locationStatus[location], locationAction)}
+                >
+                    <Feather name="map-pin" size={22} color={c.accent}/>
+                    <View style={styles.rowText}>
+                        <Text style={styles.rowLabel}>{t.settings.location}</Text>
+                        <Text style={[styles.rowStatus, location === "denied" && styles.danger]}>
+                            {t.settings.locationStatus[location]}
+                        </Text>
+                    </View>
+                    <Text style={styles.rowAction}>{locationAction}</Text>
+                </TouchableOpacity>
+                <Text style={styles.help}>{t.settings.locationHelp}</Text>
+            </View>
+
+            {isLoggedIn && (
+                <View>
+                    <Text style={styles.sectionTitle}>{t.settings.account}</Text>
+                    {!deleteOpen ? (
                         <TouchableOpacity
                             style={styles.row}
-                            onPress={handleLocation}
-                            disabled={location === "loading"}
-                            accessibilityLabel={`Localisation : ${LOCATION_LABEL[location]}. ${locationAction}`}
+                            onPress={() => setDeleteOpen(true)}
+                            accessibilityRole="button"
                         >
-                            <Feather name="map-pin" size={22} color={wy.black}/>
-                            <View style={styles.rowText}>
-                                <Text style={styles.rowLabel}>Localisation</Text>
-                                <Text style={[styles.rowStatus, location === "denied" && styles.statusDenied]}>
-                                    {LOCATION_LABEL[location]}
-                                </Text>
-                            </View>
-                            <Text style={styles.rowAction}>{locationAction}</Text>
+                            <Feather name="trash-2" size={22} color={c.alertText}/>
+                            <Text style={[styles.rowLabel, styles.danger]}>{t.settings.deleteAccount}</Text>
                         </TouchableOpacity>
-                        <Text style={styles.help}>
-                            Sert à afficher les bus autour de vous et, pour les conducteurs, à partager la position
-                            du bus pendant un trajet.
-                        </Text>
+                    ) : (
+                        <View style={styles.deleteBox}>
+                            <Text style={styles.deleteText}>{t.settings.deleteWarning}</Text>
+                            <TextField
+                                label={t.common.password}
+                                value={password}
+                                onChangeText={setPassword}
+                                secureTextEntry
+                                autoCapitalize="none"
+                                autoComplete="current-password"
+                                textContentType="password"
+                            />
+                            <Button
+                                variant="danger"
+                                label={t.settings.deleteForever}
+                                onPress={confirmDelete}
+                                loading={deleting}
+                            />
+                            <Button
+                                variant="text"
+                                label={t.common.cancel}
+                                onPress={() => {
+                                    setDeleteOpen(false);
+                                    setPassword("");
+                                }}
+                                disabled={deleting}
+                            />
+                        </View>
+                    )}
+                </View>
+            )}
 
-                        {isLoggedIn && (
-                            <>
-                                <Text style={styles.sectionTitle}>Compte</Text>
-                                {!deleteOpen ? (
-                                    <TouchableOpacity style={styles.row} onPress={() => setDeleteOpen(true)}>
-                                        <Feather name="trash-2" size={22} color={wy.red}/>
-                                        <Text style={[styles.rowLabel, styles.danger]}>Supprimer mon compte</Text>
-                                    </TouchableOpacity>
-                                ) : (
-                                    <View style={styles.deleteBox}>
-                                        <Text style={styles.deleteText}>
-                                            Votre compte et votre historique de trajets seront effacés. Vos messages
-                                            au support sont conservés sans votre adresse mail.
-                                        </Text>
-                                        <PillInput
-                                            containerStyle={styles.password}
-                                            style={styles.passwordInput}
-                                            placeholder="Mot de passe:"
-                                            value={password}
-                                            onChangeText={setPassword}
-                                            secureTextEntry
-                                            autoCapitalize="none"
-                                            autoComplete="current-password"
-                                            textContentType="password"
-                                        />
-                                        <TouchableOpacity
-                                            style={[styles.deleteButton, deleting && styles.disabled]}
-                                            onPress={confirmDelete}
-                                            disabled={deleting}
-                                        >
-                                            {deleting ? (
-                                                <ActivityIndicator color={wy.white}/>
-                                            ) : (
-                                                <Text style={styles.deleteButtonText}>Supprimer définitivement</Text>
-                                            )}
-                                        </TouchableOpacity>
-                                        <TouchableOpacity
-                                            onPress={() => {
-                                                setDeleteOpen(false);
-                                                setPassword("");
-                                            }}
-                                            disabled={deleting}
-                                        >
-                                            <Text style={styles.cancel}>Annuler</Text>
-                                        </TouchableOpacity>
-                                    </View>
-                                )}
-                            </>
-                        )}
-
-                        <Text style={styles.version}>
-                            wy@ version {Constants.expoConfig?.version ?? "—"}
-                        </Text>
-                    </ScrollView>
-                </KeyboardAvoidingView>
-            </SafeAreaView>
-        </View>
+            <Text style={styles.version}>{t.settings.version(Constants.expoConfig?.version ?? "—")}</Text>
+        </FormScreen>
     );
 }
 
-const styles = StyleSheet.create({
-    screen: {flex: 1, backgroundColor: wy.green},
-    flex: {flex: 1},
-    content: {paddingBottom: 32},
-    logo: {marginTop: 24, marginLeft: 18},
-    title: {
-        marginTop: 40,
-        marginBottom: 36,
-        textAlign: "center",
-        color: wy.white,
-        fontSize: 32,
-        fontWeight: "800",
-    },
-    sectionTitle: {
-        width: "85%",
-        alignSelf: "center",
-        marginTop: 12,
-        marginBottom: 10,
-        color: wy.white,
-        fontSize: 14,
-        fontWeight: "800",
-        textTransform: "uppercase",
-        letterSpacing: 0.5,
-    },
+const createStyles = (c: Theme) => StyleSheet.create({
+    sectionTitle: {marginBottom: 8, fontSize: 18, color: c.cardText, fontFamily: "MPLUS1p-Bold"},
     row: {
-        width: "85%",
-        alignSelf: "center",
         minHeight: 60,
-        borderRadius: 30,
-        backgroundColor: wy.pillGrey,
         flexDirection: "row",
         alignItems: "center",
-        paddingHorizontal: 22,
         gap: 14,
-        marginBottom: 10,
+        borderTopWidth: StyleSheet.hairlineWidth,
+        borderBottomWidth: StyleSheet.hairlineWidth,
+        borderColor: c.separator,
     },
     rowText: {flex: 1},
-    rowLabel: {fontSize: 17, fontWeight: "700", color: wy.black},
-    rowStatus: {fontSize: 13, color: wy.placeholder, marginTop: 2},
-    statusDenied: {color: wy.red, fontWeight: "700"},
-    rowAction: {fontSize: 14, fontWeight: "800", color: wy.green},
-    help: {
-        width: "80%",
-        alignSelf: "center",
-        marginBottom: 24,
-        color: wy.white,
-        fontSize: 13,
-        lineHeight: 18,
-    },
-    danger: {color: wy.red},
-    deleteBox: {
-        width: "85%",
-        alignSelf: "center",
-        borderRadius: 20,
-        backgroundColor: wy.pillGrey,
-        padding: 20,
-        gap: 18,
-        marginBottom: 24,
-    },
-    deleteText: {fontSize: 14, lineHeight: 20, color: wy.black},
-    password: {width: "96%", alignSelf: "flex-start"},
-    passwordInput: {backgroundColor: wy.white},
-    deleteButton: {
-        height: 52,
-        borderRadius: 26,
-        backgroundColor: wy.red,
-        alignItems: "center",
-        justifyContent: "center",
-    },
-    deleteButtonText: {fontSize: 17, fontWeight: "800", color: wy.white},
-    cancel: {textAlign: "center", fontSize: 15, fontWeight: "700", color: wy.black},
-    disabled: {opacity: 0.6},
-    version: {marginTop: 24, textAlign: "center", color: wy.white, opacity: 0.7, fontSize: 12},
+    rowLabel: {fontSize: 16, fontWeight: "600", color: c.cardText},
+    rowStatus: {marginTop: 2, fontSize: 14, color: c.cardMuted},
+    rowAction: {fontSize: 15, fontWeight: "700", color: c.accent},
+    help: {marginTop: 10, fontSize: 14, lineHeight: 20, color: c.cardMuted},
+    danger: {color: c.alertText},
+    deleteBox: {gap: 16},
+    deleteText: {fontSize: 15, lineHeight: 21, color: c.cardText},
+    version: {textAlign: "center", fontSize: 13, color: c.cardMuted},
 });

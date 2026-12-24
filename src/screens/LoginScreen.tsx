@@ -1,25 +1,15 @@
 import React, {useState} from "react";
-import {
-    ActivityIndicator,
-    Alert,
-    KeyboardAvoidingView,
-    Platform,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
-} from "react-native";
-import {SafeAreaView} from "react-native-safe-area-context";
+import {Alert, StyleSheet, View} from "react-native";
 import {useRouter} from "expo-router";
-import {Feather} from "@expo/vector-icons";
 import {login} from "../api/authService";
-import {PillInput} from "../components/ui/PillInput";
-import {PubBanner} from "../components/ui/PubBanner";
-import {WyLogo} from "../components/ui/WyLogo";
-import {wy} from "../theme/wy";
+import {Button} from "../components/ui/Button";
+import {FormScreen} from "../components/ui/FormScreen";
+import {TextField} from "../components/ui/TextField";
+import {useMessages} from "../i18n";
 
 /** Maquette p.4 — Connexion (conducteurs uniquement : les passagers n'ont pas de compte). */
 export default function LoginScreen() {
+    const t = useMessages();
     const router = useRouter();
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -27,7 +17,7 @@ export default function LoginScreen() {
 
     const handleLogin = async () => {
         if (!email.trim() || !password) {
-            Alert.alert("Erreur", "Veuillez remplir tous les champs.");
+            Alert.alert(t.common.error, t.login.missingFields);
             return;
         }
         setLoading(true);
@@ -35,7 +25,7 @@ export default function LoginScreen() {
             await login.login({email: email.trim(), password});
             router.replace("/driver");
         } catch {
-            Alert.alert("Erreur de connexion", "Veuillez vérifier vos identifiants et réessayer.");
+            Alert.alert(t.login.failed, t.login.failedDetail);
         } finally {
             setLoading(false);
         }
@@ -43,110 +33,53 @@ export default function LoginScreen() {
 
     const handleForgotPassword = () => {
         Alert.alert(
-            "Mot de passe oublié",
-            "Écrivez-nous depuis « Nous contacter » avec l'adresse mail de votre compte, nous vous aiderons à le réinitialiser.",
+            t.login.forgot,
+            t.login.forgotDetail,
             [
-                {text: "Annuler", style: "cancel"},
-                {text: "Nous contacter", onPress: () => router.push("/support")},
+                {text: t.common.cancel, style: "cancel"},
+                {text: t.common.contactUs, onPress: () => router.push("/support")},
             ],
         );
     };
 
     return (
-        <View style={styles.screen}>
-            <SafeAreaView style={styles.safe} edges={["top"]}>
-                <KeyboardAvoidingView
-                    style={styles.flex}
-                    behavior={Platform.OS === "ios" ? "padding" : undefined}
-                >
-                    <WyLogo style={styles.logo}/>
-                    <Text style={styles.title}>Connexion</Text>
-
-                    <View style={styles.form}>
-                        <PillInput
-                            placeholder="Adresse mail:"
-                            value={email}
-                            onChangeText={setEmail}
-                            autoCapitalize="none"
-                            autoCorrect={false}
-                            keyboardType="email-address"
-                            autoComplete="email"
-                            textContentType="username"
-                            returnKeyType="next"
-                        />
-                        <View style={styles.passwordBlock}>
-                            <PillInput
-                                placeholder="Mot de passe:"
-                                value={password}
-                                onChangeText={setPassword}
-                                secureTextEntry
-                                autoComplete="password"
-                                textContentType="password"
-                                returnKeyType="go"
-                                onSubmitEditing={handleLogin}
-                            />
-                            <TouchableOpacity onPress={handleForgotPassword} hitSlop={8}>
-                                <Text style={styles.forgot}>Mot de passe oublié</Text>
-                            </TouchableOpacity>
-                        </View>
-                    </View>
-
-                    <TouchableOpacity
-                        style={[styles.goButton, loading && styles.disabled]}
-                        onPress={handleLogin}
-                        disabled={loading}
-                        accessibilityLabel="Se connecter"
-                    >
-                        {loading ? <ActivityIndicator color={wy.black}/> : <Feather name="arrow-right" size={40} color={wy.black}/>}
-                    </TouchableOpacity>
-
-                    <TouchableOpacity onPress={() => router.push("/register")} hitSlop={8}>
-                        <Text style={styles.registerLink}>Pas encore de compte conducteur ? S&apos;inscrire</Text>
-                    </TouchableOpacity>
-                </KeyboardAvoidingView>
-            </SafeAreaView>
-            <PubBanner variant="gradient"/>
-        </View>
+        <FormScreen title={t.login.title} subtitle={t.login.driversOnly}>
+            <TextField
+                label={t.common.email}
+                value={email}
+                onChangeText={setEmail}
+                autoCapitalize="none"
+                autoCorrect={false}
+                keyboardType="email-address"
+                autoComplete="email"
+                textContentType="username"
+                returnKeyType="next"
+            />
+            <View>
+                <TextField
+                    label={t.common.password}
+                    value={password}
+                    onChangeText={setPassword}
+                    secureTextEntry
+                    autoCapitalize="none"
+                    autoComplete="password"
+                    textContentType="password"
+                    returnKeyType="go"
+                    onSubmitEditing={handleLogin}
+                />
+                <View style={styles.forgot}>
+                    <Button variant="text" label={t.login.forgot} onPress={handleForgotPassword}/>
+                </View>
+            </View>
+            <View style={styles.actions}>
+                <Button label={t.login.submit} onPress={handleLogin} loading={loading}/>
+                <Button variant="text" label={t.login.register} onPress={() => router.push("/register")}/>
+            </View>
+        </FormScreen>
     );
 }
 
 const styles = StyleSheet.create({
-    screen: {flex: 1, backgroundColor: wy.green},
-    safe: {flex: 1},
-    flex: {flex: 1},
-    logo: {marginTop: 24, marginLeft: 28},
-    title: {
-        marginTop: 70,
-        textAlign: "center",
-        color: wy.white,
-        fontSize: 32,
-        fontWeight: "800",
-    },
-    form: {marginTop: 64, gap: 56},
-    passwordBlock: {gap: 18},
-    forgot: {
-        marginLeft: "22%",
-        color: wy.black,
-        fontSize: 10,
-        fontWeight: "700",
-    },
-    goButton: {
-        marginTop: 90,
-        alignSelf: "center",
-        width: 68,
-        height: 68,
-        borderRadius: 34,
-        backgroundColor: wy.white,
-        alignItems: "center",
-        justifyContent: "center",
-    },
-    disabled: {opacity: 0.6},
-    registerLink: {
-        marginTop: 28,
-        textAlign: "center",
-        color: wy.white,
-        fontSize: 13,
-        fontWeight: "600",
-        textDecorationLine: "underline",
-    },
+    forgot: {alignSelf: "flex-start", marginLeft: -20},
+    actions: {gap: 8},
 });

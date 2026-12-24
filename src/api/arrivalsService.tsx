@@ -6,6 +6,9 @@ export interface Arrival {
     plate: string;
     eta_seconds: number;
     updated_at: string;
+    // Pas encore dans le contrat backend : l'UI doit fonctionner sans.
+    direction?: string;
+    full?: boolean;
 }
 
 export interface StopArrivals {
@@ -34,12 +37,15 @@ const mockArrivals = (stopId: string): StopArrivals => {
         arrivals: [
             {
                 line_name: "Ligne 1",
+                direction: "Centre-ville",
                 plate: "AB-123-CD",
                 eta_seconds: wave(600, 0),
                 updated_at: new Date(now).toISOString(),
             },
             {
                 line_name: "Ligne 2",
+                direction: "Gare",
+                full: true,
                 plate: "EF-456-GH",
                 eta_seconds: wave(900, 200),
                 updated_at: new Date(now).toISOString(),
