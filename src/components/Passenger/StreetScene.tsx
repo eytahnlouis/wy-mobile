@@ -202,7 +202,13 @@ function DrivingBus({arrival, scale, pinLift, from, to, night, selected, onPress
                 ]}
             >
                 <Pressable onPress={onPress} hitSlop={20}>
-                    <BusFront arrival={arrival} night={night}/>
+                    <BusFront
+                        lineName={arrival.line_name}
+                        plate={arrival.plate}
+                        direction={arrival.direction}
+                        full={arrival.full}
+                        night={night}
+                    />
                 </Pressable>
             </Animated.View>
 

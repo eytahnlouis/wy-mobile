@@ -1,16 +1,20 @@
 import {useEffect, useState} from "react";
+import {useFonts} from "expo-font";
 import {Stack} from "expo-router";
 import {StatusBar} from "expo-status-bar";
 import {View, StyleSheet} from "react-native";
-import {useColorScheme} from "@/src/hooks/use-color-scheme";
 import {restoreLanguagePreference} from "@/src/i18n";
 import {restoreThemePreference} from "@/src/theme/themePreference";
-
-// Vert en clair, presque noir en sombre : évite un flash entre les écrans
-const BACKGROUND = {light: "#46A53A", dark: "#12180F"};
+import {useTheme} from "@/src/theme/useTheme";
 
 export default function RootLayout() {
-    const backgroundColor = BACKGROUND[useColorScheme() === "dark" ? "dark" : "light"];
+    // Même fond que les écrans : évite un flash pendant les transitions
+    const backgroundColor = useTheme().card;
+    // On n'attend pas les polices : le texte s'affiche d'abord en police système
+    useFonts({
+        "ZenDots-Regular": require("@/assets/fonts/ZenDots-Regular.ttf"),
+        "MPLUS1p-Bold": require("@/assets/fonts/MPLUS1p-Bold.ttf"),
+    });
     const [ready, setReady] = useState(false);
 
     useEffect(() => {
@@ -22,8 +26,7 @@ export default function RootLayout() {
 
     return (
         <View style={[styles.container, {backgroundColor}]}>
-            {/* Configure la barre de statut système (heure, batterie) en blanc */}
-            <StatusBar style="light"/>
+            <StatusBar style="auto"/>
 
             <Stack
                 screenOptions={{

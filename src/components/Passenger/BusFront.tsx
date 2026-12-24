@@ -1,5 +1,4 @@
 import {StyleSheet, Text, View} from "react-native";
-import type {Arrival} from "../../api/arrivalsService";
 import {useMessages} from "../../i18n";
 import {shortLineName} from "../../utils/line";
 
@@ -7,14 +6,16 @@ export const BUS_WIDTH = 150;
 export const BUS_HEIGHT = 168;
 
 type BusFrontProps = {
-    arrival: Arrival;
+    lineName: string;
+    plate: string;
+    direction?: string;
+    full?: boolean;
     night: boolean;
 };
 
 /** Un bus vu de face. Les infos sont là où elles sont en vrai : girouette et plaque. */
-export function BusFront({arrival, night}: BusFrontProps) {
+export function BusFront({lineName, plate, direction, full = false, night}: BusFrontProps) {
     const t = useMessages();
-    const {line_name, direction, plate, full = false} = arrival;
     const destination = full ? t.bus.fullSign : direction;
     const body = full ? "#747A70" : night ? "#3B7420" : "#41811F";
 
@@ -27,7 +28,7 @@ export function BusFront({arrival, night}: BusFrontProps) {
 
             <View style={[styles.body, {backgroundColor: body}]}>
                 <View style={styles.sign}>
-                    <Text style={[styles.signLine, !!destination && styles.signLineShort]} numberOfLines={1}>{shortLineName(line_name)}</Text>
+                    <Text style={[styles.signLine, !!destination && styles.signLineShort]} numberOfLines={1}>{shortLineName(lineName)}</Text>
                     {!!destination && <Text style={styles.signText} numberOfLines={1}>{destination}</Text>}
                 </View>
 

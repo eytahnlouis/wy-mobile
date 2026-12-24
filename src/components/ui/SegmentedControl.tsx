@@ -41,13 +41,10 @@ export function SegmentedControl<T extends string>({label, options, value, onCha
 
 const createStyles = (c: Theme) => StyleSheet.create({
     container: {
-        width: "85%",
-        alignSelf: "center",
         flexDirection: "row",
-        padding: 6,
-        borderRadius: 30,
-        backgroundColor: c.surface,
-        marginBottom: 24,
+        padding: 4,
+        borderRadius: 28,
+        backgroundColor: c.fieldFill,
     },
     option: {
         flex: 1,
@@ -58,6 +55,6 @@ const createStyles = (c: Theme) => StyleSheet.create({
         justifyContent: "center",
     },
     optionChecked: {backgroundColor: c.brand},
-    label: {fontSize: 14, fontWeight: "700", color: c.text},
+    label: {fontSize: 14, fontWeight: "700", color: c.cardText},
     labelChecked: {color: wy.white},
 });

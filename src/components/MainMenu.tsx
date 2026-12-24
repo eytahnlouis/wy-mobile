@@ -1,10 +1,10 @@
-import React, {useEffect, useState} from "react";
-import {Alert, Modal, StyleSheet, Text, TouchableOpacity, View} from "react-native";
+import {type ComponentProps, useEffect, useState} from "react";
+import {Alert, Modal, Pressable, StyleSheet, Text, TouchableOpacity, View} from "react-native";
 import {useSafeAreaInsets} from "react-native-safe-area-context";
 import {usePathname, useRouter} from "expo-router";
-import {FontAwesome} from "@expo/vector-icons";
+import {Feather} from "@expo/vector-icons";
 import {login} from "../api/authService";
-import {HamburgerButton} from "./MenuControls";
+import {BURGER_SIZE, HamburgerButton} from "./MenuControls";
 import {useMessages} from "../i18n";
 import {type Theme, useThemedStyles} from "../theme/useTheme";
 import {wy} from "../theme/wy";
@@ -18,10 +18,10 @@ type MainMenuProps = {
  * Maquette p.5 — menu par-dessus la carte : Mon compte, Nous contacter.
  * Hors maquette : "Paramètres" (autorisations, suppression du compte) pour tous,
  * et "Se déconnecter" pour un conducteur connecté.
- * La carte derrière est voilée (un vrai flou demanderait le module natif expo-blur).
+ * Le panneau s'ouvre sous le bouton menu, dans le style de la carte des bus.
  */
 export function MainMenu({visible, onClose}: MainMenuProps) {
-    const {styles} = useThemedStyles(createStyles);
+    const {c, styles} = useThemedStyles(createStyles);
     const t = useMessages();
     const router = useRouter();
     const pathname = usePathname();
@@ -72,75 +72,59 @@ export function MainMenu({visible, onClose}: MainMenuProps) {
         );
     };
 
+    const items: { icon: ComponentProps<typeof Feather>["name"]; label: string; onPress: () => void }[] = [
+        {icon: "user", label: t.menu.account, onPress: openAccount},
+        {icon: "message-circle", label: t.common.contactUs, onPress: () => go("/support")},
+        {icon: "settings", label: t.menu.settings, onPress: () => go("/settings")},
+    ];
+    if (isLoggedIn) items.push({icon: "log-out", label: t.menu.logout, onPress: logout});
+
+    const burgerTop = insets.top + BURGER_OFFSET;
+
     return (
         <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-            <View style={styles.veil}>
-                <View style={[styles.safe, {paddingTop: insets.top, paddingBottom: insets.bottom}]}>
-                    <HamburgerButton open onPress={onClose} style={{...styles.burger, top: insets.top + 40}}/>
-
-                    <View style={styles.items}>
-                        <TouchableOpacity style={styles.item} onPress={openAccount}>
-                            <View style={[styles.icon, {backgroundColor: wy.accountIcon}]}>
-                                <FontAwesome name="user" size={26} color={wy.white}/>
-                            </View>
-                            <Text style={styles.itemText}>{t.menu.account}</Text>
-                        </TouchableOpacity>
-
-                        <TouchableOpacity style={styles.item} onPress={() => go("/support")}>
-                            <View style={[styles.icon, {backgroundColor: wy.contactIcon}]}>
-                                <FontAwesome name="question" size={24} color={wy.white}/>
-                            </View>
-                            <Text style={styles.itemText}>{t.common.contactUs}</Text>
-                        </TouchableOpacity>
-
-                        <TouchableOpacity style={styles.item} onPress={() => go("/settings")}>
-                            <View style={[styles.icon, {backgroundColor: wy.settingsIcon}]}>
-                                <FontAwesome name="cog" size={26} color={wy.white}/>
-                            </View>
-                            <Text style={styles.itemText}>{t.menu.settings}</Text>
-                        </TouchableOpacity>
-
-                        {isLoggedIn && (
-                            <TouchableOpacity style={styles.item} onPress={logout}>
-                                <View style={[styles.icon, {backgroundColor: wy.logoutIcon}]}>
-                                    <FontAwesome name="sign-out" size={24} color={wy.white}/>
-                                </View>
-                                <Text style={styles.itemText}>{t.menu.logout}</Text>
-                            </TouchableOpacity>
-                        )}
-                    </View>
-                </View>
+            {/* Toucher à côté referme ; les lecteurs d'écran ont le bouton fermer */}
+            <Pressable style={styles.veil} onPress={onClose} accessible={false}/>
+            <HamburgerButton open onPress={onClose} style={{...styles.burger, top: burgerTop}}/>
+            <View style={[styles.panel, {top: burgerTop + BURGER_SIZE + 12}]}>
+                {items.map(({icon, label, onPress}, i) => (
+                    <TouchableOpacity
+                        key={icon}
+                        style={[styles.item, i > 0 && styles.separator]}
+                        onPress={onPress}
+                        accessibilityRole="button"
+                    >
+                        <Feather name={icon} size={22} color={c.accent}/>
+                        <Text style={styles.itemText}>{label}</Text>
+                    </TouchableOpacity>
+                ))}
             </View>
         </Modal>
     );
 }
 
+const BURGER_OFFSET = 40; // même position que sur les écrans carte
+
 const createStyles = (c: Theme) => StyleSheet.create({
-    veil: {flex: 1, backgroundColor: c.veil},
-    safe: {flex: 1},
+    veil: {...StyleSheet.absoluteFillObject, backgroundColor: c.veil},
     burger: {position: "absolute", right: 26},
-    items: {
-        flex: 1,
-        justifyContent: "center",
-        alignItems: "center",
-        gap: 34,
+    panel: {
+        position: "absolute",
+        right: 26,
+        minWidth: 250,
+        paddingHorizontal: 20,
+        paddingVertical: 6,
+        borderRadius: 20,
+        borderWidth: 1,
+        borderColor: c.cardBorder,
+        backgroundColor: c.card,
+        shadowColor: wy.black,
+        shadowOpacity: 0.18,
+        shadowRadius: 12,
+        shadowOffset: {width: 0, height: 4},
+        elevation: 6,
     },
-    item: {
-        width: "64%",
-        height: 70,
-        borderRadius: 35,
-        backgroundColor: c.menuPill,
-        flexDirection: "row",
-        alignItems: "center",
-        paddingHorizontal: 12,
-        gap: 16,
-    },
-    icon: {
-        width: 46,
-        height: 46,
-        borderRadius: 23,
-        alignItems: "center",
-        justifyContent: "center",
-    },
-    itemText: {color: wy.white, fontSize: 22, fontWeight: "800"},
+    item: {minHeight: 58, flexDirection: "row", alignItems: "center", gap: 16},
+    separator: {borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.separator},
+    itemText: {fontSize: 17, color: c.cardText, fontFamily: "MPLUS1p-Bold"},
 });

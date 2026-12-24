@@ -2,7 +2,6 @@ import React, {useState} from "react";
 import {ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View} from "react-native";
 import {SafeAreaView} from "react-native-safe-area-context";
 import {StatusBar} from "expo-status-bar";
-import {useFonts} from "expo-font";
 import {router, useLocalSearchParams} from "expo-router";
 import {Feather} from "@expo/vector-icons";
 import {skyColor, StreetScene} from "../components/Passenger/StreetScene";
@@ -19,10 +18,6 @@ import {lineLabel, shortLineName} from "../utils/line";
 
 /** Prochains bus : la rue vue depuis l'arrêt, et la réponse à "je pars quand ?". */
 export default function PassengerScreen() {
-    useFonts({
-        "ZenDots-Regular": require("@/assets/fonts/ZenDots-Regular.ttf"),
-        "MPLUS1p-Bold": require("@/assets/fonts/MPLUS1p-Bold.ttf"),
-    });
     const {c, styles} = useThemedStyles(createStyles);
     const t = useMessages();
     const night = useColorScheme() === "dark";

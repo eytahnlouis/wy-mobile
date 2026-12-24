@@ -1,31 +1,18 @@
 import React, {useCallback, useEffect, useState} from "react";
-import {
-    ActivityIndicator,
-    Alert,
-    AppState,
-    KeyboardAvoidingView,
-    Linking,
-    Platform,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
-} from "react-native";
-import {SafeAreaView} from "react-native-safe-area-context";
+import {Alert, AppState, Linking, StyleSheet, Text, TouchableOpacity, View} from "react-native";
 import {useRouter} from "expo-router";
 import {Feather} from "@expo/vector-icons";
 import Constants from "expo-constants";
 import * as Location from "expo-location";
 import {isAxiosError} from "axios";
 import {login} from "../api/authService";
-import {PillInput} from "../components/ui/PillInput";
+import {Button} from "../components/ui/Button";
+import {FormScreen} from "../components/ui/FormScreen";
+import {TextField} from "../components/ui/TextField";
 import {SegmentedControl} from "../components/ui/SegmentedControl";
-import {WyLogo} from "../components/ui/WyLogo";
 import {type LanguagePreference, setLanguagePreference, useLanguagePreference, useMessages} from "../i18n";
 import {getThemePreference, setThemePreference} from "../theme/themePreference";
 import {type Theme, useThemedStyles} from "../theme/useTheme";
-import {wy} from "../theme/wy";
 
 type LocationAccess = "loading" | "granted" | "denied" | "undetermined";
 
@@ -128,188 +115,122 @@ export default function SettingsScreen() {
     const locationAction = location === "undetermined" && canAskLocation ? t.settings.allow : t.settings.openSettings;
 
     return (
-        <View style={styles.screen}>
-            <SafeAreaView style={styles.flex} edges={["top", "bottom"]}>
-                <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-                    <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-                        <TouchableOpacity onPress={() => router.back()} accessibilityLabel={t.common.back}>
-                            <WyLogo style={styles.logo}/>
-                        </TouchableOpacity>
-                        <Text style={styles.title}>{t.settings.title}</Text>
+        <FormScreen title={t.settings.title}>
+            <View>
+                <Text style={styles.sectionTitle}>{t.settings.appearance}</Text>
+                <SegmentedControl
+                    label={t.settings.appearance}
+                    options={[
+                        {value: "auto", label: t.settings.auto},
+                        {value: "light", label: t.settings.light},
+                        {value: "dark", label: t.settings.dark},
+                    ]}
+                    value={appearance}
+                    onChange={(next) => {
+                        setAppearance(next);
+                        setThemePreference(next);
+                    }}
+                />
+            </View>
 
-                        <Text style={styles.sectionTitle}>{t.settings.appearance}</Text>
-                        <SegmentedControl
-                            label={t.settings.appearance}
-                            options={[
-                                {value: "auto", label: t.settings.auto},
-                                {value: "light", label: t.settings.light},
-                                {value: "dark", label: t.settings.dark},
-                            ]}
-                            value={appearance}
-                            onChange={(next) => {
-                                setAppearance(next);
-                                setThemePreference(next);
-                            }}
-                        />
+            <View>
+                <Text style={styles.sectionTitle}>{t.settings.language}</Text>
+                <SegmentedControl
+                    label={t.settings.language}
+                    options={[{value: "auto", label: t.settings.auto}, ...LANGUAGES]}
+                    value={language}
+                    onChange={setLanguagePreference}
+                />
+            </View>
 
-                        <Text style={styles.sectionTitle}>{t.settings.language}</Text>
-                        <SegmentedControl
-                            label={t.settings.language}
-                            options={[{value: "auto", label: t.settings.auto}, ...LANGUAGES]}
-                            value={language}
-                            onChange={setLanguagePreference}
-                        />
+            <View>
+                <Text style={styles.sectionTitle}>{t.settings.permissions}</Text>
+                <TouchableOpacity
+                    style={styles.row}
+                    onPress={handleLocation}
+                    disabled={location === "loading"}
+                    accessibilityRole="button"
+                    accessibilityLabel={t.settings.locationLabel(t.settings.locationStatus[location], locationAction)}
+                >
+                    <Feather name="map-pin" size={22} color={c.accent}/>
+                    <View style={styles.rowText}>
+                        <Text style={styles.rowLabel}>{t.settings.location}</Text>
+                        <Text style={[styles.rowStatus, location === "denied" && styles.danger]}>
+                            {t.settings.locationStatus[location]}
+                        </Text>
+                    </View>
+                    <Text style={styles.rowAction}>{locationAction}</Text>
+                </TouchableOpacity>
+                <Text style={styles.help}>{t.settings.locationHelp}</Text>
+            </View>
 
-                        <Text style={styles.sectionTitle}>{t.settings.permissions}</Text>
+            {isLoggedIn && (
+                <View>
+                    <Text style={styles.sectionTitle}>{t.settings.account}</Text>
+                    {!deleteOpen ? (
                         <TouchableOpacity
                             style={styles.row}
-                            onPress={handleLocation}
-                            disabled={location === "loading"}
-                            accessibilityLabel={t.settings.locationLabel(t.settings.locationStatus[location], locationAction)}
+                            onPress={() => setDeleteOpen(true)}
+                            accessibilityRole="button"
                         >
-                            <Feather name="map-pin" size={22} color={c.text}/>
-                            <View style={styles.rowText}>
-                                <Text style={styles.rowLabel}>{t.settings.location}</Text>
-                                <Text style={[styles.rowStatus, location === "denied" && styles.statusDenied]}>
-                                    {t.settings.locationStatus[location]}
-                                </Text>
-                            </View>
-                            <Text style={styles.rowAction}>{locationAction}</Text>
+                            <Feather name="trash-2" size={22} color={c.alertText}/>
+                            <Text style={[styles.rowLabel, styles.danger]}>{t.settings.deleteAccount}</Text>
                         </TouchableOpacity>
-                        <Text style={styles.help}>
-                            {t.settings.locationHelp}
-                        </Text>
+                    ) : (
+                        <View style={styles.deleteBox}>
+                            <Text style={styles.deleteText}>{t.settings.deleteWarning}</Text>
+                            <TextField
+                                label={t.common.password}
+                                value={password}
+                                onChangeText={setPassword}
+                                secureTextEntry
+                                autoCapitalize="none"
+                                autoComplete="current-password"
+                                textContentType="password"
+                            />
+                            <Button
+                                variant="danger"
+                                label={t.settings.deleteForever}
+                                onPress={confirmDelete}
+                                loading={deleting}
+                            />
+                            <Button
+                                variant="text"
+                                label={t.common.cancel}
+                                onPress={() => {
+                                    setDeleteOpen(false);
+                                    setPassword("");
+                                }}
+                                disabled={deleting}
+                            />
+                        </View>
+                    )}
+                </View>
+            )}
 
-                        {isLoggedIn && (
-                            <>
-                                <Text style={styles.sectionTitle}>{t.settings.account}</Text>
-                                {!deleteOpen ? (
-                                    <TouchableOpacity style={styles.row} onPress={() => setDeleteOpen(true)}>
-                                        <Feather name="trash-2" size={22} color={c.danger}/>
-                                        <Text style={[styles.rowLabel, styles.danger]}>{t.settings.deleteAccount}</Text>
-                                    </TouchableOpacity>
-                                ) : (
-                                    <View style={styles.deleteBox}>
-                                        <Text style={styles.deleteText}>
-                                            {t.settings.deleteWarning}
-                                        </Text>
-                                        <PillInput
-                                            containerStyle={styles.password}
-                                            style={styles.passwordInput}
-                                            placeholder={t.common.password}
-                                            value={password}
-                                            onChangeText={setPassword}
-                                            secureTextEntry
-                                            autoCapitalize="none"
-                                            autoComplete="current-password"
-                                            textContentType="password"
-                                        />
-                                        <TouchableOpacity
-                                            style={[styles.deleteButton, deleting && styles.disabled]}
-                                            onPress={confirmDelete}
-                                            disabled={deleting}
-                                        >
-                                            {deleting ? (
-                                                <ActivityIndicator color={wy.white}/>
-                                            ) : (
-                                                <Text style={styles.deleteButtonText}>{t.settings.deleteForever}</Text>
-                                            )}
-                                        </TouchableOpacity>
-                                        <TouchableOpacity
-                                            onPress={() => {
-                                                setDeleteOpen(false);
-                                                setPassword("");
-                                            }}
-                                            disabled={deleting}
-                                        >
-                                            <Text style={styles.cancel}>{t.common.cancel}</Text>
-                                        </TouchableOpacity>
-                                    </View>
-                                )}
-                            </>
-                        )}
-
-                        <Text style={styles.version}>
-                            {t.settings.version(Constants.expoConfig?.version ?? "—")}
-                        </Text>
-                    </ScrollView>
-                </KeyboardAvoidingView>
-            </SafeAreaView>
-        </View>
+            <Text style={styles.version}>{t.settings.version(Constants.expoConfig?.version ?? "—")}</Text>
+        </FormScreen>
     );
 }
 
 const createStyles = (c: Theme) => StyleSheet.create({
-    screen: {flex: 1, backgroundColor: c.screen},
-    flex: {flex: 1},
-    content: {paddingBottom: 32},
-    logo: {marginTop: 24, marginLeft: 18},
-    title: {
-        marginTop: 40,
-        marginBottom: 36,
-        textAlign: "center",
-        color: wy.white,
-        fontSize: 32,
-        fontWeight: "800",
-    },
-    sectionTitle: {
-        width: "85%",
-        alignSelf: "center",
-        marginTop: 12,
-        marginBottom: 10,
-        color: wy.white,
-        fontSize: 14,
-        fontWeight: "800",
-        textTransform: "uppercase",
-        letterSpacing: 0.5,
-    },
+    sectionTitle: {marginBottom: 8, fontSize: 18, color: c.cardText, fontFamily: "MPLUS1p-Bold"},
     row: {
-        width: "85%",
-        alignSelf: "center",
         minHeight: 60,
-        borderRadius: 30,
-        backgroundColor: c.surface,
         flexDirection: "row",
         alignItems: "center",
-        paddingHorizontal: 22,
         gap: 14,
-        marginBottom: 10,
+        borderTopWidth: StyleSheet.hairlineWidth,
+        borderBottomWidth: StyleSheet.hairlineWidth,
+        borderColor: c.separator,
     },
     rowText: {flex: 1},
-    rowLabel: {fontSize: 17, fontWeight: "700", color: c.text},
-    rowStatus: {fontSize: 13, color: c.textMuted, marginTop: 2},
-    statusDenied: {color: c.danger, fontWeight: "700"},
-    rowAction: {fontSize: 14, fontWeight: "800", color: c.accent},
-    help: {
-        width: "80%",
-        alignSelf: "center",
-        marginBottom: 24,
-        color: wy.white,
-        fontSize: 13,
-        lineHeight: 18,
-    },
-    danger: {color: c.danger},
-    deleteBox: {
-        width: "85%",
-        alignSelf: "center",
-        borderRadius: 20,
-        backgroundColor: c.surface,
-        padding: 20,
-        gap: 18,
-        marginBottom: 24,
-    },
-    deleteText: {fontSize: 14, lineHeight: 20, color: c.text},
-    password: {width: "96%", alignSelf: "flex-start"},
-    passwordInput: {backgroundColor: c.card},
-    deleteButton: {
-        height: 52,
-        borderRadius: 26,
-        backgroundColor: wy.red,
-        alignItems: "center",
-        justifyContent: "center",
-    },
-    deleteButtonText: {fontSize: 17, fontWeight: "800", color: wy.white},
-    cancel: {textAlign: "center", fontSize: 15, fontWeight: "700", color: c.text},
-    disabled: {opacity: 0.6},
-    version: {marginTop: 24, textAlign: "center", color: wy.white, opacity: 0.7, fontSize: 12},
+    rowLabel: {fontSize: 16, fontWeight: "600", color: c.cardText},
+    rowStatus: {marginTop: 2, fontSize: 14, color: c.cardMuted},
+    rowAction: {fontSize: 15, fontWeight: "700", color: c.accent},
+    help: {marginTop: 10, fontSize: 14, lineHeight: 20, color: c.cardMuted},
+    danger: {color: c.alertText},
+    deleteBox: {gap: 16},
+    deleteText: {fontSize: 15, lineHeight: 21, color: c.cardText},
+    version: {textAlign: "center", fontSize: 13, color: c.cardMuted},
 });

@@ -1,5 +1,4 @@
 import {ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View} from "react-native";
-import {useFonts} from "expo-font";
 import {router} from "expo-router";
 import {Feather} from "@expo/vector-icons";
 import {useAllStops} from "../../hooks/useAllStops";
@@ -20,12 +19,6 @@ const openPassenger = (bus?: string) =>
 export function BusCard() {
     const {c, styles} = useThemedStyles(createStyles);
     const t = useMessages();
-    // On n'attend pas le chargement : les horaires s'affichent d'abord en police système.
-    useFonts({
-        "ZenDots-Regular": require("@/assets/fonts/ZenDots-Regular.ttf"),
-        "MPLUS1p-Bold": require("@/assets/fonts/MPLUS1p-Bold.ttf"),
-    });
-
     const {stops, loading: stopsLoading, error: stopsError} = useAllStops();
     const {nearest, error: locError, refresh} = useNearestStops(stops, 1);
     const stop = nearest[0];

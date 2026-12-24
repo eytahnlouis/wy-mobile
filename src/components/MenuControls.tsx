@@ -3,6 +3,8 @@ import {useMessages} from "../i18n";
 import {type Theme, useThemedStyles} from "../theme/useTheme";
 import {wy} from "../theme/wy";
 
+export const BURGER_SIZE = 72;
+
 type HamburgerProps = {
     onPress: () => void;
     open?: boolean;
@@ -29,9 +31,9 @@ export function HamburgerButton({onPress, open = false, style}: HamburgerProps) 
 
 const createStyles = (c: Theme) => StyleSheet.create({
     button: {
-        width: 72,
-        height: 72,
-        borderRadius: 36,
+        width: BURGER_SIZE,
+        height: BURGER_SIZE,
+        borderRadius: BURGER_SIZE / 2,
         backgroundColor: c.burger,
         alignItems: "center",
         justifyContent: "center",
