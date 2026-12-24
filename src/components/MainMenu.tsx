@@ -4,7 +4,7 @@ import {useSafeAreaInsets} from "react-native-safe-area-context";
 import {usePathname, useRouter} from "expo-router";
 import {Feather} from "@expo/vector-icons";
 import {login} from "../api/authService";
-import {BURGER_RIGHT, BURGER_SIZE, BURGER_TOP, HamburgerButton} from "./MenuControls";
+import {BURGER_RIGHT, BURGER_TOP, HamburgerButton} from "./MenuControls";
 import {useMessages} from "../i18n";
 import {type Theme, useThemedStyles} from "../theme/useTheme";
 import {wy} from "../theme/wy";
@@ -18,7 +18,7 @@ type MainMenuProps = {
  * Maquette p.5 — menu par-dessus la carte : Mon compte, Nous contacter.
  * Hors maquette : "Paramètres" (autorisations, suppression du compte) pour tous,
  * et "Se déconnecter" pour un conducteur connecté.
- * Le panneau s'ouvre sous le bouton menu, dans le style de la carte des bus.
+ * Le panneau s'ouvre au centre de l'écran, dans le style de la carte des bus.
  */
 export function MainMenu({visible, onClose}: MainMenuProps) {
     const {c, styles} = useThemedStyles(createStyles);
@@ -85,20 +85,22 @@ export function MainMenu({visible, onClose}: MainMenuProps) {
         <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
             {/* Toucher à côté referme ; les lecteurs d'écran ont le bouton fermer */}
             <Pressable style={styles.veil} onPress={onClose} accessible={false}/>
-            <HamburgerButton open onPress={onClose} style={{...styles.burger, top: burgerTop}}/>
-            <View style={[styles.panel, {top: burgerTop + BURGER_SIZE + 12}]}>
-                {items.map(({icon, label, onPress}, i) => (
-                    <TouchableOpacity
-                        key={icon}
-                        style={[styles.item, i > 0 && styles.separator]}
-                        onPress={onPress}
-                        accessibilityRole="button"
-                    >
-                        <Feather name={icon} size={22} color={c.accent}/>
-                        <Text style={styles.itemText}>{label}</Text>
-                    </TouchableOpacity>
-                ))}
+            <View style={styles.center} pointerEvents="box-none">
+                <View style={styles.panel}>
+                    {items.map(({icon, label, onPress}, i) => (
+                        <TouchableOpacity
+                            key={icon}
+                            style={[styles.item, i > 0 && styles.separator]}
+                            onPress={onPress}
+                            accessibilityRole="button"
+                        >
+                            <Feather name={icon} size={22} color={c.accent}/>
+                            <Text style={styles.itemText}>{label}</Text>
+                        </TouchableOpacity>
+                    ))}
+                </View>
             </View>
+            <HamburgerButton open onPress={onClose} style={{...styles.burger, top: burgerTop}}/>
         </Modal>
     );
 }
@@ -106,10 +108,10 @@ export function MainMenu({visible, onClose}: MainMenuProps) {
 const createStyles = (c: Theme) => StyleSheet.create({
     veil: {...StyleSheet.absoluteFillObject, backgroundColor: c.veil},
     burger: {position: "absolute", right: BURGER_RIGHT},
+    center: {flex: 1, alignItems: "center", justifyContent: "center"},
     panel: {
-        position: "absolute",
-        right: BURGER_RIGHT,
-        minWidth: 250,
+        width: "80%",
+        maxWidth: 340,
         paddingHorizontal: 20,
         paddingVertical: 6,
         borderRadius: 20,
