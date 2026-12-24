@@ -49,7 +49,6 @@ export default function RootLayout() {
                     <Stack.Screen name="login"/>
                     <Stack.Screen name="register"/>
                     <Stack.Screen name="driver"/>
-                    <Stack.Screen name="profile"/>
                     <Stack.Screen name="settings"/>
                     <Stack.Screen name="region"/>
                     <Stack.Screen name="support"/>
