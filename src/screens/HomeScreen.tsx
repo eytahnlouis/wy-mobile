@@ -7,7 +7,7 @@ import {useLocation} from "../hooks/useLocation";
 import {router} from "expo-router";
 import {StatusBar} from "expo-status-bar";
 import {SafeAreaView} from "react-native-safe-area-context";
-import {HamburgerButton} from "../components/MenuControls";
+import {BURGER_RIGHT, BURGER_TOP, HamburgerButton} from "../components/MenuControls";
 import {MainMenu} from "../components/MainMenu";
 import {useColorScheme} from "../hooks/use-color-scheme";
 import {dayMapStyle, nightMapStyle} from "../theme/mapStyle";
@@ -99,8 +99,8 @@ export default function HomeScreen() {
         },
         HamburgerButton: {
             position: "absolute",
-            top: 40,
-            right: 26,
+            top: BURGER_TOP,
+            right: BURGER_RIGHT,
             zIndex: 1,
         },
 

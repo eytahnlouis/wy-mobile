@@ -4,7 +4,7 @@ import {useSafeAreaInsets} from "react-native-safe-area-context";
 import {usePathname, useRouter} from "expo-router";
 import {Feather} from "@expo/vector-icons";
 import {login} from "../api/authService";
-import {BURGER_SIZE, HamburgerButton} from "./MenuControls";
+import {BURGER_RIGHT, BURGER_SIZE, BURGER_TOP, HamburgerButton} from "./MenuControls";
 import {useMessages} from "../i18n";
 import {type Theme, useThemedStyles} from "../theme/useTheme";
 import {wy} from "../theme/wy";
@@ -79,7 +79,7 @@ export function MainMenu({visible, onClose}: MainMenuProps) {
     ];
     if (isLoggedIn) items.push({icon: "log-out", label: t.menu.logout, onPress: logout});
 
-    const burgerTop = insets.top + BURGER_OFFSET;
+    const burgerTop = insets.top + BURGER_TOP;
 
     return (
         <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
@@ -103,14 +103,12 @@ export function MainMenu({visible, onClose}: MainMenuProps) {
     );
 }
 
-const BURGER_OFFSET = 40; // même position que sur les écrans carte
-
 const createStyles = (c: Theme) => StyleSheet.create({
     veil: {...StyleSheet.absoluteFillObject, backgroundColor: c.veil},
-    burger: {position: "absolute", right: 26},
+    burger: {position: "absolute", right: BURGER_RIGHT},
     panel: {
         position: "absolute",
-        right: 26,
+        right: BURGER_RIGHT,
         minWidth: 250,
         paddingHorizontal: 20,
         paddingVertical: 6,

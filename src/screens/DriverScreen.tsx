@@ -9,7 +9,7 @@ import {login} from "../api/authService";
 import {DestinationPicker} from "../components/DestinationPicker";
 import {DriverControls} from "../components/DriverController";
 import {MainMenu} from "../components/MainMenu";
-import {HamburgerButton} from "../components/MenuControls";
+import {BURGER_RIGHT, BURGER_SIZE, BURGER_TOP, HamburgerButton} from "../components/MenuControls";
 import {useBusStops} from "../hooks/useBusStops";
 import {useLocation} from "../hooks/useLocation";
 import {useColorScheme} from "../hooks/use-color-scheme";
@@ -104,7 +104,7 @@ export default function DriverScreen() {
             <SafeAreaView style={styles.rightColumn} edges={["top"]} pointerEvents="box-none">
                 <HamburgerButton onPress={() => setMenuOpen(true)}/>
                 <TouchableOpacity style={styles.locate} onPress={() => recenter()} accessibilityLabel={t.driver.locateMe}>
-                    <Feather name="navigation" size={26} color={c.text}/>
+                    <Feather name="navigation" size={22} color={c.accent}/>
                 </TouchableOpacity>
             </SafeAreaView>
 
@@ -129,25 +129,33 @@ const createStyles = (c: Theme) => StyleSheet.create({
     screen: {flex: 1, backgroundColor: c.mapPlaceholder},
     top: {position: "absolute", top: 0, left: 0, right: 0},
     topRow: {
-        marginTop: 70,
+        // Pilule de 48 centrée sur le bouton menu
+        marginTop: BURGER_TOP + (BURGER_SIZE - 48) / 2,
         flexDirection: "row",
         alignItems: "flex-start",
         justifyContent: "space-between",
     },
     rightColumn: {
         position: "absolute",
-        right: 26,
-        top: 40,
+        right: BURGER_RIGHT,
+        top: BURGER_TOP,
         alignItems: "center",
-        gap: 16,
+        gap: 12,
     },
     locate: {
-        width: 50,
-        height: 50,
-        borderRadius: 25,
-        backgroundColor: c.surfaceOverlay,
+        width: BURGER_SIZE,
+        height: BURGER_SIZE,
+        borderRadius: BURGER_SIZE / 2,
+        borderWidth: 1,
+        borderColor: c.cardBorder,
+        backgroundColor: c.card,
         alignItems: "center",
         justifyContent: "center",
+        shadowColor: wy.black,
+        shadowOpacity: 0.18,
+        shadowRadius: 12,
+        shadowOffset: {width: 0, height: 4},
+        elevation: 6,
     },
     bottom: {position: "absolute", left: 0, right: 0, bottom: 24},
 });

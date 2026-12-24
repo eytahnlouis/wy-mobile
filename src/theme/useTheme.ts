@@ -6,13 +6,11 @@ import {wy} from "./wy";
 const light = {
     mapPlaceholder: wy.pillGrey, // visible avant le chargement de la carte
     surface: wy.pillGrey, // pilules et champs
-    surfaceOverlay: "rgba(217, 217, 217, 0.9)",
     text: wy.black, // sur `surface` ou sur la carte
     textInverse: wy.white, // sur un fond `text`
     textMuted: wy.placeholder,
     accent: wy.green, // texte vert
     brand: wy.green, // aplats verts sous du texte blanc
-    burger: wy.burgerGreen,
     line: wy.lineGreen,
     dangerFill: "#C8213A", // boutons rouges sous du texte blanc
     fieldFill: "#EDF1EA",
@@ -34,13 +32,11 @@ export type Theme = typeof light;
 const dark: Theme = {
     mapPlaceholder: "#12180F",
     surface: "#2A2F27",
-    surfaceOverlay: "rgba(42, 47, 39, 0.9)",
     text: "#F1F3EF",
     textInverse: wy.black,
     textMuted: "#A9B0A4",
     accent: "#7FB35E",
     brand: "#2B5716",
-    burger: "#2B5716",
     line: "#2B5716",
     dangerFill: "#B01C33",
     fieldFill: "#2A2F27",
