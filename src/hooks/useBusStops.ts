@@ -1,5 +1,7 @@
 import {useEffect, useState} from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import {transitUrl} from "../api/transitUrl";
+import {useRegion} from "../config/region";
 import type {ErrorKey} from "../i18n";
 
 interface BusStop {
@@ -19,6 +21,7 @@ interface BusLineStop {
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24h, cohérent avec le reste
 
 export function useBusStops(busLineId: string | null) {
+    const region = useRegion();
     const [stops, setStops] = useState<BusLineStop[]>([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<ErrorKey | null>(null);
@@ -53,7 +56,7 @@ export function useBusStops(busLineId: string | null) {
 
             try {
                 const response = await fetch(
-                    `${process.env.EXPO_PUBLIC_API_URL}/gtfs/bus-line-stops/?bus_line_id=${busLineId}`
+                    transitUrl("/gtfs/bus-line-stops/", region, {bus_line_id: busLineId})
                 );
                 if (!response.ok) throw new Error(`HTTP ${response.status}`);
                 const data = await response.json();
@@ -76,7 +79,7 @@ export function useBusStops(busLineId: string | null) {
         };
 
         fetchStops();
-    }, [busLineId]);
+    }, [busLineId, region]);
 
     return {stops, loading, error};
 }

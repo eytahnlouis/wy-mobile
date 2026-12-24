@@ -1,5 +1,4 @@
 import React, {useState, useRef, useEffect} from "react";
-import {useFonts} from "expo-font";
 import MapView from "react-native-maps";
 import {StyleSheet, View, TouchableOpacity} from "react-native";
 import {BusCard} from "../components/Home/BusCard";
@@ -15,9 +14,6 @@ import {dayMapStyle, nightMapStyle} from "../theme/mapStyle";
 export default function HomeScreen() {
     const scheme = useColorScheme();
     const [loading, setLoading] = useState(false);
-    const [loaded] = useFonts({
-        KonkhmerSleokchher: require("@/assets/fonts/KonkhmerSleokchher-Regular.ttf"),
-    });
     const [isOpen, setIsOpen] = useState(false);
 
     const {location} = useLocation();
@@ -35,10 +31,6 @@ export default function HomeScreen() {
             ); // 1000ms d'animation
         }
     }, [location]);
-
-    if (!loaded) {
-        return null;
-    }
 
     // quand la location arrive, anime la caméra
 

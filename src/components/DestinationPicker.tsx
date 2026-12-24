@@ -1,17 +1,15 @@
 import React, {useEffect, useMemo, useState} from "react";
 import {StyleSheet, Text, TextInput, TouchableOpacity, View} from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import {Feather} from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import {BusLine, useBusLines} from "../hooks/useBusLines";
 import {useMessages} from "../i18n";
 import {type Theme, useThemedStyles} from "../theme/useTheme";
+import {normalize} from "../utils/text";
 
 const RECENTS_KEY = "recent_destinations";
 const MAX_RECENTS = 3;
 const MAX_RESULTS = 6;
-
-const normalize = (text: string) =>
-    text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 
 type DestinationPickerProps = {
     selectedLineId: string | null;

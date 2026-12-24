@@ -1,7 +1,7 @@
 import React, {useCallback, useEffect, useState} from "react";
 import {Alert, AppState, Linking, StyleSheet, Text, TouchableOpacity, View} from "react-native";
 import {useRouter} from "expo-router";
-import {Feather} from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
 import Constants from "expo-constants";
 import * as Location from "expo-location";
 import {isAxiosError} from "axios";
@@ -10,6 +10,7 @@ import {Button} from "../components/ui/Button";
 import {FormScreen} from "../components/ui/FormScreen";
 import {TextField} from "../components/ui/TextField";
 import {SegmentedControl} from "../components/ui/SegmentedControl";
+import {useRegion} from "../config/region";
 import {type LanguagePreference, setLanguagePreference, useLanguagePreference, useMessages} from "../i18n";
 import {getThemePreference, setThemePreference} from "../theme/themePreference";
 import {type Theme, useThemedStyles} from "../theme/useTheme";
@@ -30,6 +31,7 @@ export default function SettingsScreen() {
     const {c, styles} = useThemedStyles(createStyles);
     const t = useMessages();
     const language = useLanguagePreference();
+    const region = useRegion();
     const [appearance, setAppearance] = useState(getThemePreference);
     const router = useRouter();
     const [location, setLocation] = useState<LocationAccess>("loading");
@@ -116,6 +118,20 @@ export default function SettingsScreen() {
 
     return (
         <FormScreen title={t.settings.title}>
+            <View>
+                <Text style={styles.sectionTitle}>{t.region.label}</Text>
+                <TouchableOpacity
+                    style={styles.row}
+                    onPress={() => router.push("/region")}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${t.region.label} : ${region}. ${t.region.change}`}
+                >
+                    <Feather name="map" size={22} color={c.accent}/>
+                    <Text style={[styles.rowLabel, styles.rowText]} numberOfLines={1}>{region}</Text>
+                    <Text style={styles.rowAction}>{t.region.change}</Text>
+                </TouchableOpacity>
+            </View>
+
             <View>
                 <Text style={styles.sectionTitle}>{t.settings.appearance}</Text>
                 <SegmentedControl

@@ -32,6 +32,17 @@ export const en: Messages = {
         in: (eta) => `in ${eta}`,
         inUnderAMinute: "in less than a minute",
     },
+    region: {
+        label: "Region",
+        plate: "HELLO",
+        welcomeTitle: "Where do you take the bus?",
+        welcomeSubtitle: "We'll show you the buses and stops in your region.",
+        start: "Let's go",
+        title: "Your region",
+        subtitle: "The buses and stops you see depend on your region.",
+        save: "Save",
+        change: "Change",
+    },
     home: {
         title: "Next buses",
         titleAt: (stop) => `Next buses at ${stop}`,

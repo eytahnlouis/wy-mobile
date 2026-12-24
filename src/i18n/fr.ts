@@ -31,6 +31,17 @@ export const fr = {
         in: (eta: string) => `dans ${eta}`,
         inUnderAMinute: "dans moins d'une minute",
     },
+    region: {
+        label: "Région",
+        plate: "BONJOUR", // sur la plaque du bus d'accueil
+        welcomeTitle: "Où prends-tu le bus ?",
+        welcomeSubtitle: "On te montre les bus et les arrêts de ta région.",
+        start: "C'est parti",
+        title: "Ta région",
+        subtitle: "Les bus et les arrêts affichés dépendent de ta région.",
+        save: "Enregistrer",
+        change: "Changer",
+    },
     home: {
         title: "Prochains bus",
         titleAt: (stop: string) => `Prochains bus à ${stop}`,

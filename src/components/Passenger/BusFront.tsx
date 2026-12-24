@@ -6,7 +6,7 @@ export const BUS_WIDTH = 150;
 export const BUS_HEIGHT = 168;
 
 type BusFrontProps = {
-    lineName: string;
+    lineName?: string;
     plate: string;
     direction?: string;
     full?: boolean;
@@ -28,7 +28,11 @@ export function BusFront({lineName, plate, direction, full = false, night}: BusF
 
             <View style={[styles.body, {backgroundColor: body}]}>
                 <View style={styles.sign}>
-                    <Text style={[styles.signLine, !!destination && styles.signLineShort]} numberOfLines={1}>{shortLineName(lineName)}</Text>
+                    {!!lineName && (
+                        <Text style={[styles.signLine, !!destination && styles.signLineShort]} numberOfLines={1}>
+                            {shortLineName(lineName)}
+                        </Text>
+                    )}
                     {!!destination && <Text style={styles.signText} numberOfLines={1}>{destination}</Text>}
                 </View>
 

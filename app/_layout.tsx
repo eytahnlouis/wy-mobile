@@ -3,6 +3,7 @@ import {useFonts} from "expo-font";
 import {Stack} from "expo-router";
 import {StatusBar} from "expo-status-bar";
 import {View, StyleSheet} from "react-native";
+import {restoreRegion, useRegion} from "@/src/config/region";
 import {restoreLanguagePreference} from "@/src/i18n";
 import {restoreThemePreference} from "@/src/theme/themePreference";
 import {useTheme} from "@/src/theme/useTheme";
@@ -16,9 +17,10 @@ export default function RootLayout() {
         "MPLUS1p-Bold": require("@/assets/fonts/MPLUS1p-Bold.ttf"),
     });
     const [ready, setReady] = useState(false);
+    const hasRegion = !!useRegion();
 
     useEffect(() => {
-        Promise.all([restoreThemePreference(), restoreLanguagePreference()]).then(() => setReady(true));
+        Promise.all([restoreThemePreference(), restoreLanguagePreference(), restoreRegion()]).then(() => setReady(true));
     }, []);
 
     // Lecture locale très courte : évite d'afficher le mauvais thème ou la mauvaise langue au lancement
@@ -35,11 +37,23 @@ export default function RootLayout() {
                     animation: "fade", // Animation fluide entre les écrans
                 }}
             >
-                {/* Tes écrans de navigation */}
-                <Stack.Screen name="index"/>
-                <Stack.Screen name="login"/>
-                <Stack.Screen name="register"/>
-                <Stack.Screen name="(tabs)"/>
+                {/* Première ouverture : sans région, aucun autre écran n'est accessible */}
+                <Stack.Protected guard={!hasRegion}>
+                    <Stack.Screen name="welcome"/>
+                </Stack.Protected>
+                <Stack.Protected guard={hasRegion}>
+                    <Stack.Screen name="index"/>
+                    <Stack.Screen name="(tabs)"/>
+                    <Stack.Screen name="homepage"/>
+                    <Stack.Screen name="passenger"/>
+                    <Stack.Screen name="login"/>
+                    <Stack.Screen name="register"/>
+                    <Stack.Screen name="driver"/>
+                    <Stack.Screen name="settings"/>
+                    <Stack.Screen name="region"/>
+                    <Stack.Screen name="support"/>
+                    <Stack.Screen name="modal"/>
+                </Stack.Protected>
             </Stack>
         </View>
     );
