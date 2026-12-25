@@ -57,7 +57,7 @@ export const login = {
     if (!token) return null;
 
     try {
-      const response = await apiClient.get("/auth/user/");
+      const response = await apiClient.get("/auth/me/");
       return response.data;
     } catch (error) {
       console.warn("Failed to fetch user info:", error);

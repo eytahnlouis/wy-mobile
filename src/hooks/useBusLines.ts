@@ -8,6 +8,7 @@ export interface BusLine {
     id: string; // UUID
     name: string;
     region: string | null;
+    route?: { coordinates: number[][] } | null; // GeoJSON LineString, [lon, lat]
 }
 
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24h, cohérent avec le cache backend
