@@ -6,6 +6,7 @@ import {View, StyleSheet} from "react-native";
 import {restoreRegion, useRegion} from "@/src/config/region";
 import {restoreLanguagePreference} from "@/src/i18n";
 import {restoreThemePreference} from "@/src/theme/themePreference";
+import {useReduceMotion} from "@/src/theme/motion";
 import {useTheme} from "@/src/theme/useTheme";
 
 export default function RootLayout() {
@@ -18,6 +19,7 @@ export default function RootLayout() {
     });
     const [ready, setReady] = useState(false);
     const hasRegion = !!useRegion();
+    const reduceMotion = useReduceMotion();
 
     useEffect(() => {
         Promise.all([restoreThemePreference(), restoreLanguagePreference(), restoreRegion()]).then(() => setReady(true));
@@ -34,16 +36,19 @@ export default function RootLayout() {
                 screenOptions={{
                     headerShown: false, // Masque le header par défaut
                     contentStyle: {backgroundColor},
-                    animation: "fade", // Animation fluide entre les écrans
+                    // Même glissement sur les deux systèmes : l'ancien écran recule pendant que le nouveau entre.
+                    // Sur iOS c'est l'animation native, qui suit le doigt au retour.
+                    animation: reduceMotion ? "fade" : "ios_from_right",
                 }}
             >
                 {/* Première ouverture : sans région, aucun autre écran n'est accessible */}
                 <Stack.Protected guard={!hasRegion}>
-                    <Stack.Screen name="welcome"/>
+                    <Stack.Screen name="welcome" options={{animation: "fade"}}/>
                 </Stack.Protected>
                 <Stack.Protected guard={hasRegion}>
-                    <Stack.Screen name="index"/>
-                    <Stack.Screen name="(tabs)"/>
+                    {/* Simple redirection vers l'accueil : rien à animer au lancement */}
+                    <Stack.Screen name="index" options={{animation: "none"}}/>
+                    <Stack.Screen name="(tabs)" options={{animation: "fade"}}/>
                     <Stack.Screen name="homepage"/>
                     <Stack.Screen name="passenger"/>
                     <Stack.Screen name="login"/>

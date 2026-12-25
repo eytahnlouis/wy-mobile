@@ -1,10 +1,13 @@
-import React, {useCallback, useEffect, useRef} from "react";
-import {Alert, StyleSheet, Text, TouchableOpacity, View} from "react-native";
+import React, {useCallback, useEffect, useRef, useState} from "react";
+import {Alert, Animated, StyleSheet, Text, View} from "react-native";
 import * as Location from "expo-location";
 import useTracking, {TrackingMessage} from "../hooks/useTracking";
 import {type Messages, useMessages} from "../i18n";
+import {easeOut, motion} from "../theme/motion";
 import {type Theme, useThemedStyles} from "../theme/useTheme";
 import {wy} from "../theme/wy";
+import {Appear} from "./ui/Appear";
+import {PressableScale} from "./ui/PressableScale";
 
 interface DriverControlsProps {
     isTracking: boolean;
@@ -80,6 +83,17 @@ export const DriverControls = ({isTracking, setIsTracking, isFull, setIsFull, bu
         }
     }, [isFull]); // eslint-disable-line react-hooks/exhaustive-deps
 
+    // Fondu entre les deux états du bouton PLEIN
+    const [fullness] = useState(() => new Animated.Value(isFull ? 1 : 0));
+    useEffect(() => {
+        Animated.timing(fullness, {
+            toValue: isFull ? 1 : 0,
+            duration: motion.fast,
+            easing: easeOut,
+            useNativeDriver: true,
+        }).start();
+    }, [fullness, isFull]);
+
     const toggleTracking = () => {
         if (!busLineId) {
             Alert.alert(t.driver.destination, t.driver.chooseDestinationFirst);
@@ -90,27 +104,36 @@ export const DriverControls = ({isTracking, setIsTracking, isFull, setIsFull, bu
 
     return (
         <View style={styles.container} pointerEvents="box-none">
-            <TouchableOpacity
-                style={[styles.fullPill, isFull && styles.fullPillActive]}
+            <PressableScale
+                style={styles.fullPill}
                 onPress={() => setIsFull(!isFull)}
                 accessibilityRole="switch"
+                accessibilityLabel={t.driver.full}
                 accessibilityState={{checked: isFull}}
             >
-                <Text style={[styles.fullText, isFull && styles.fullTextActive]}>{t.driver.full}</Text>
-            </TouchableOpacity>
+                <Text style={styles.fullText}>{t.driver.full}</Text>
+                <Animated.View pointerEvents="none" style={[styles.fullPillActive, {opacity: fullness}]}>
+                    <Text style={[styles.fullText, styles.fullTextActive]}>{t.driver.full}</Text>
+                </Animated.View>
+            </PressableScale>
 
             <View style={styles.barRow} pointerEvents="box-none">
                 <View style={styles.bar}/>
-                <TouchableOpacity
+                <PressableScale
                     style={[styles.startStop, !busLineId && styles.disabled]}
+                    pressedScale={0.92}
                     onPress={toggleTracking}
                     accessibilityRole="button"
                 >
-                    <Text style={styles.startStopText}>{isTracking ? "STOP" : "START"}</Text>
-                </TouchableOpacity>
+                    <Appear key={isTracking ? "stop" : "start"} distance={0}>
+                        <Text style={styles.startStopText}>{isTracking ? "STOP" : "START"}</Text>
+                    </Appear>
+                </PressableScale>
             </View>
 
-            {isTracking && !isConnected && <Text style={styles.offline}>{t.driver.connecting}</Text>}
+            {isTracking && !isConnected && (
+                <Appear><Text style={styles.offline}>{t.driver.connecting}</Text></Appear>
+            )}
         </View>
     );
 };
@@ -135,7 +158,13 @@ const createStyles = (c: Theme) => StyleSheet.create({
         shadowRadius: 8,
         elevation: 6,
     },
-    fullPillActive: {backgroundColor: c.text},
+    fullPillActive: {
+        ...StyleSheet.absoluteFillObject,
+        borderRadius: 27,
+        backgroundColor: c.text,
+        alignItems: "center",
+        justifyContent: "center",
+    },
     fullText: {fontSize: 22, fontWeight: "800", letterSpacing: 1, color: c.text},
     fullTextActive: {color: c.textInverse},
     barRow: {

@@ -5,6 +5,8 @@ import {StatusBar} from "expo-status-bar";
 import {router, useLocalSearchParams} from "expo-router";
 import Feather from "@expo/vector-icons/Feather";
 import {skyColor, StreetScene} from "../components/Passenger/StreetScene";
+import {Appear} from "../components/ui/Appear";
+import {PressableScale} from "../components/ui/PressableScale";
 import {useAllStops} from "../hooks/useAllStops";
 import {useArrivals} from "../hooks/useArrivals";
 import {useColorScheme} from "../hooks/use-color-scheme";
@@ -46,24 +48,29 @@ export default function PassengerScreen() {
         if (loading) return <ActivityIndicator style={styles.loader} color={c.accent} accessibilityLabel={t.common.loading}/>;
         if (!bus) {
             return (
-                <Text style={styles.headline}>
-                    {problem ? t.errors[problem] : stop ? t.passenger.emptyStreet : t.passenger.noStop}
-                </Text>
+                <Appear>
+                    <Text style={styles.headline}>
+                        {problem ? t.errors[problem] : stop ? t.passenger.emptyStreet : t.passenger.noStop}
+                    </Text>
+                </Appear>
             );
         }
         return (
             <View accessibilityLiveRegion="polite">
-                <Text style={styles.headline}>{departureAdvice(bus, walk, t)}</Text>
-                <Text style={styles.detail}>
-                    {bus.direction
-                        ? t.passenger.busTo(lineLabel(bus.line_name, t), bus.direction)
-                        : lineLabel(bus.line_name, t)}
-                    {", "}
-                    {bus.eta_seconds < 60
-                        ? t.passenger.passesInUnderAMinute
-                        : t.passenger.passesIn(formatEta(bus.eta_seconds))}
-                </Text>
-                {problem && <Text style={styles.stale}>{t.home.stale}</Text>}
+                {/* Rejoué quand on choisit un autre bus, pas à chaque mise à jour des horaires */}
+                <Appear key={busKey} distance={6}>
+                    <Text style={styles.headline}>{departureAdvice(bus, walk, t)}</Text>
+                    <Text style={styles.detail}>
+                        {bus.direction
+                            ? t.passenger.busTo(lineLabel(bus.line_name, t), bus.direction)
+                            : lineLabel(bus.line_name, t)}
+                        {", "}
+                        {bus.eta_seconds < 60
+                            ? t.passenger.passesInUnderAMinute
+                            : t.passenger.passesIn(formatEta(bus.eta_seconds))}
+                    </Text>
+                    {problem && <Text style={styles.stale}>{t.home.stale}</Text>}
+                </Appear>
             </View>
         );
     };
@@ -119,31 +126,33 @@ export default function PassengerScreen() {
                     {arrivals.length > 0 && (
                         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed}>
                             <View style={styles.buses} accessibilityRole="radiogroup">
-                                {arrivals.map((a) => {
+                                {arrivals.map((a, i) => {
                                     const key = arrivalKey(a);
                                     const selected = key === busKey;
                                     return (
-                                        <TouchableOpacity
-                                            key={key}
-                                            style={[styles.bus, selected && styles.busSelected]}
-                                            onPress={() => setPickedBusKey(key)}
-                                            accessibilityRole="radio"
-                                            accessibilityState={{checked: selected}}
-                                            accessibilityLabel={[
-                                                lineLabel(a.line_name, t),
-                                                a.direction && t.bus.direction(a.direction),
-                                                formatEta(a.eta_seconds),
-                                                a.full && t.bus.full,
-                                                t.bus.plate(a.plate),
-                                            ].filter(Boolean).join(", ")}
-                                        >
-                                            <Text style={[styles.busLine, selected && styles.busTextSelected]}>
-                                                {shortLineName(a.line_name)}
-                                            </Text>
-                                            <Text style={[styles.busEta, selected && styles.busTextSelected]}>
-                                                {a.full ? t.bus.full : formatEta(a.eta_seconds)}
-                                            </Text>
-                                        </TouchableOpacity>
+                                        <Appear key={key} index={i}>
+                                            <PressableScale
+                                                pressedScale={0.94}
+                                                style={[styles.bus, selected && styles.busSelected]}
+                                                onPress={() => setPickedBusKey(key)}
+                                                accessibilityRole="radio"
+                                                accessibilityState={{checked: selected}}
+                                                accessibilityLabel={[
+                                                    lineLabel(a.line_name, t),
+                                                    a.direction && t.bus.direction(a.direction),
+                                                    formatEta(a.eta_seconds),
+                                                    a.full && t.bus.full,
+                                                    t.bus.plate(a.plate),
+                                                ].filter(Boolean).join(", ")}
+                                            >
+                                                <Text style={[styles.busLine, selected && styles.busTextSelected]}>
+                                                    {shortLineName(a.line_name)}
+                                                </Text>
+                                                <Text style={[styles.busEta, selected && styles.busTextSelected]}>
+                                                    {a.full ? t.bus.full : formatEta(a.eta_seconds)}
+                                                </Text>
+                                            </PressableScale>
+                                        </Appear>
                                     );
                                 })}
                             </View>
@@ -151,13 +160,13 @@ export default function PassengerScreen() {
                     )}
 
                     {!stop && locError && (
-                        <TouchableOpacity style={styles.retry} onPress={refresh} accessibilityRole="button">
+                        <PressableScale style={styles.retry} onPress={refresh} accessibilityRole="button">
                             <Text style={styles.retryText}>{t.common.retry}</Text>
-                        </TouchableOpacity>
+                        </PressableScale>
                     )}
 
                     {otherStops.length > 0 && (
-                        <View style={styles.others}>
+                        <Appear style={styles.others}>
                             <Text style={styles.othersTitle}>{t.passenger.otherStops}</Text>
                             {otherStops.map((s) => (
                                 <TouchableOpacity
@@ -173,7 +182,7 @@ export default function PassengerScreen() {
                                     <Text style={styles.otherDistance}>{formatDistance(s.distanceMeters)}</Text>
                                 </TouchableOpacity>
                             ))}
-                        </View>
+                        </Appear>
                     )}
                 </ScrollView>
             </SafeAreaView>

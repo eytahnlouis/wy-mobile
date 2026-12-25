@@ -1,7 +1,8 @@
-import {useState} from "react";
-import {StyleSheet, Text, TextInput, TextInputProps, TouchableOpacity, View} from "react-native";
+import {useEffect, useState} from "react";
+import {Animated, StyleSheet, Text, TextInput, TextInputProps, TouchableOpacity, View} from "react-native";
 import Feather from "@expo/vector-icons/Feather";
 import {useMessages} from "@/src/i18n";
+import {easeOut, motion} from "@/src/theme/motion";
 import {type Theme, useThemedStyles} from "@/src/theme/useTheme";
 
 type TextFieldProps = Omit<TextInputProps, "placeholder"> & { label: string };
@@ -12,11 +13,22 @@ export function TextField({label, secureTextEntry, multiline, onFocus, onBlur, s
     const t = useMessages();
     const [focused, setFocused] = useState(false);
     const [revealed, setRevealed] = useState(false);
+    const [focus] = useState(() => new Animated.Value(0));
+
+    useEffect(() => {
+        Animated.timing(focus, {
+            toValue: focused ? 1 : 0,
+            duration: motion.fast,
+            easing: easeOut,
+            useNativeDriver: true,
+        }).start();
+    }, [focus, focused]);
 
     return (
         <View>
             <Text style={styles.label}>{label}</Text>
-            <View style={[styles.box, focused && styles.boxFocused]}>
+            <View style={styles.box}>
+                <Animated.View pointerEvents="none" style={[styles.focusRing, {opacity: focus}]}/>
                 <TextInput
                     {...props}
                     style={[styles.input, multiline && styles.multiline, style]}
@@ -50,9 +62,18 @@ export function TextField({label, secureTextEntry, multiline, onFocus, onBlur, s
 
 const createStyles = (c: Theme) => StyleSheet.create({
     label: {marginBottom: 6, fontSize: 14, fontWeight: "600", color: c.cardText},
-    // Bordure de 2 dans les deux états, pour que le texte ne bouge pas au focus
     box: {flexDirection: "row", borderWidth: 2, borderColor: c.fieldBorder, borderRadius: 14},
-    boxFocused: {borderColor: c.accent},
+    // Posé exactement sur la bordure : elle change de couleur en fondu, sans déplacer le texte
+    focusRing: {
+        position: "absolute",
+        top: -2,
+        right: -2,
+        bottom: -2,
+        left: -2,
+        borderWidth: 2,
+        borderColor: c.accent,
+        borderRadius: 14,
+    },
     input: {flex: 1, minHeight: 50, paddingHorizontal: 14, fontSize: 16, color: c.cardText},
     multiline: {minHeight: 160, paddingTop: 12, paddingBottom: 12},
     eye: {width: 48, alignItems: "center", justifyContent: "center"},
