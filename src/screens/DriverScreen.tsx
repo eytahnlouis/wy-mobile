@@ -40,6 +40,8 @@ export default function DriverScreen() {
 
     // La carte est lourde à créer : on attend que l'écran ait fini de glisser, sinon la transition saccade
     const [showMap, setShowMap] = useState(false);
+    // Android ignore les déplacements demandés avant que la carte soit prête
+    const [mapReady, setMapReady] = useState(false);
     useEffect(() => {
         const timer = setTimeout(() => setShowMap(true), motion.screen);
         return () => clearTimeout(timer);
@@ -69,11 +71,11 @@ export default function DriverScreen() {
 
     // Centre la carte sur le conducteur à la première position reçue
     useEffect(() => {
-        if (location && showMap && !hasCentered.current) {
+        if (location && mapReady && !hasCentered.current) {
             hasCentered.current = true;
             recenter();
         }
-    }, [location, showMap]); // eslint-disable-line react-hooks/exhaustive-deps
+    }, [location, mapReady]); // eslint-disable-line react-hooks/exhaustive-deps
 
     return (
         <View style={styles.screen}>
@@ -81,6 +83,7 @@ export default function DriverScreen() {
                 <MapView
                     ref={mapRef}
                     style={StyleSheet.absoluteFillObject}
+                    onMapReady={() => setMapReady(true)}
                     showsUserLocation
                     showsMyLocationButton={false}
                     showsCompass={false}

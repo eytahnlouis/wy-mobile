@@ -19,6 +19,8 @@ export default function HomeScreen() {
 
     const {location} = useLocation();
     const mapRef = useRef<MapView>(null);
+    // Android ignore les déplacements demandés avant que la carte soit prête
+    const [mapReady, setMapReady] = useState(false);
     // Dès que l'utilisateur déplace la carte, on ne la lui reprend plus des mains,
     // jusqu'à son prochain passage sur l'accueil
     const userMovedMap = useRef(false);
@@ -28,7 +30,7 @@ export default function HomeScreen() {
         }, []),
     );
     useEffect(() => {
-        if (location && mapRef.current && !userMovedMap.current) {
+        if (location && mapReady && mapRef.current && !userMovedMap.current) {
             mapRef.current.animateToRegion(
                 {
                     latitude: location.coords.latitude,
@@ -39,7 +41,7 @@ export default function HomeScreen() {
                 1000,
             ); // 1000ms d'animation
         }
-    }, [location]);
+    }, [location, mapReady]);
 
     // quand la location arrive, anime la caméra
 
@@ -119,6 +121,7 @@ export default function HomeScreen() {
         <MapView
             ref={mapRef}
             style={StyleSheet.absoluteFillObject}
+            onMapReady={() => setMapReady(true)}
             scrollEnabled // drag pour bouger
             zoomEnabled // pinch pour zoomer
             rotateEnabled // rotation
