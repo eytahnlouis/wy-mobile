@@ -1,8 +1,8 @@
 import {useEffect, useState} from "react";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import {transitUrl} from "../api/transitUrl";
 import {useRegion} from "../config/region";
 import type {ErrorKey} from "../i18n";
+import {readCache, writeCache} from "../utils/cache";
 
 export interface BusLine {
     id: string; // UUID
@@ -11,9 +11,7 @@ export interface BusLine {
     route?: { coordinates: number[][] } | null; // GeoJSON LineString, [lon, lat]
 }
 
-const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24h, cohérent avec le cache backend
-
-/** Lignes de bus de la région, avec cache local 24h et repli sur le cache expiré hors ligne. */
+/** Lignes de bus de la région, avec cache local 24h. */
 export function useBusLines() {
     const region = useRegion();
     const [lines, setLines] = useState<BusLine[]>([]);
@@ -28,16 +26,10 @@ export function useBusLines() {
         setLoading(true);
 
         const fetchLines = async () => {
-            let cached: { data: BusLine[]; timestamp: number } | null = null;
-            try {
-                const raw = await AsyncStorage.getItem(cacheKey);
-                cached = raw ? JSON.parse(raw) : null;
-                if (cached && Date.now() - cached.timestamp < CACHE_TTL_MS) {
-                    if (!cancelled) setLines(cached.data);
-                    return;
-                }
-            } catch (err) {
-                console.warn("Bus lines cache read failed:", err);
+            const cached = await readCache<BusLine[]>(cacheKey);
+            if (cached) {
+                if (!cancelled) setLines(cached);
+                return;
             }
 
             try {
@@ -45,16 +37,10 @@ export function useBusLines() {
                 if (!response.ok) throw new Error(`HTTP ${response.status}`);
                 const data: BusLine[] = await response.json();
                 if (!cancelled) setLines(data);
-                await AsyncStorage.setItem(cacheKey, JSON.stringify({data, timestamp: Date.now()}));
+                await writeCache(cacheKey, data);
             } catch (err) {
                 console.error("Failed to fetch bus lines:", err);
-                if (cancelled) return;
-                if (cached) {
-                    setLines(cached.data);
-                    setError("linesStale");
-                } else {
-                    setError("lines");
-                }
+                if (!cancelled) setError("lines");
             }
         };
 

@@ -1,13 +1,12 @@
 import React, {useEffect, useMemo, useState} from "react";
 import {StyleSheet, Text, TextInput, TouchableOpacity, View} from "react-native";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import Feather from "@expo/vector-icons/Feather";
 import {BusLine, useBusLines} from "../hooks/useBusLines";
 import {useMessages} from "../i18n";
 import {type Theme, useThemedStyles} from "../theme/useTheme";
+import {readCache, RECENT_DESTINATIONS_KEY, writeCache} from "../utils/cache";
 import {normalize} from "../utils/text";
 
-const RECENTS_KEY = "recent_destinations";
 const MAX_RECENTS = 3;
 const MAX_RESULTS = 6;
 
@@ -34,9 +33,7 @@ export function DestinationPicker({selectedLineId, onSelect, disabled = false, o
     const [recentIds, setRecentIds] = useState<string[]>([]);
 
     useEffect(() => {
-        AsyncStorage.getItem(RECENTS_KEY)
-            .then((raw) => setRecentIds(raw ? JSON.parse(raw) : []))
-            .catch(() => setRecentIds([]));
+        readCache<string[]>(RECENT_DESTINATIONS_KEY).then((ids) => setRecentIds(ids ?? []));
     }, []);
 
     const selectedLine = lines.find((l) => l.id === selectedLineId);
@@ -60,7 +57,7 @@ export function DestinationPicker({selectedLineId, onSelect, disabled = false, o
     const choose = (line: BusLine) => {
         const next = [line.id, ...recentIds.filter((id) => id !== line.id)].slice(0, MAX_RECENTS);
         setRecentIds(next);
-        AsyncStorage.setItem(RECENTS_KEY, JSON.stringify(next)).catch(() => undefined);
+        writeCache(RECENT_DESTINATIONS_KEY, next);
         onSelect(line);
         setOpen(false);
         setQuery("");

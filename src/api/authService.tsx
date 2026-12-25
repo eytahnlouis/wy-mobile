@@ -1,5 +1,7 @@
 import apiClient from "./client";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as SecureStore from "expo-secure-store";
+import {RECENT_DESTINATIONS_KEY} from "../utils/cache";
 
 //  JWT Authentication Service
 export const login = {
@@ -45,6 +47,8 @@ export const login = {
   logout: async () => {
     await SecureStore.deleteItemAsync("userToken");
     await SecureStore.deleteItemAsync("refreshToken");
+    // Les trajets d'un conducteur ne restent pas sur le téléphone après son départ
+    await AsyncStorage.removeItem(RECENT_DESTINATIONS_KEY).catch(() => undefined);
   },
 
   /** Suppression définitive du compte connecté ; le mot de passe est redemandé par le serveur. */

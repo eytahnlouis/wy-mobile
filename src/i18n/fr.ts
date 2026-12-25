@@ -15,9 +15,7 @@ export const fr = {
     /** Erreurs des hooks : ils ne renvoient que la clé, traduite à l'affichage. */
     errors: {
         arrivals: "Impossible de récupérer les horaires.",
-        stopsStale: "Arrêts peut-être obsolètes (hors ligne)",
         stops: "Impossible de charger les arrêts",
-        linesStale: "Liste peut-être obsolète (hors ligne)",
         lines: "Impossible de charger les lignes",
         locationDenied: "Autorise la localisation pour voir les bus proches.",
         position: "Impossible d'obtenir ta position.",

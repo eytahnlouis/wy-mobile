@@ -16,9 +16,7 @@ export const en: Messages = {
     },
     errors: {
         arrivals: "Couldn't load arrival times.",
-        stopsStale: "Stops may be out of date (offline)",
         stops: "Couldn't load the stops",
-        linesStale: "List may be out of date (offline)",
         lines: "Couldn't load the bus lines",
         locationDenied: "Allow location access to see buses near you.",
         position: "Couldn't find your position.",

@@ -2,11 +2,12 @@ import {useEffect, useState} from "react";
 import {useFonts} from "expo-font";
 import {Stack} from "expo-router";
 import {StatusBar} from "expo-status-bar";
-import {View, StyleSheet} from "react-native";
+import {AppState, View, StyleSheet} from "react-native";
 import {restoreRegion, useRegion} from "@/src/config/region";
 import {restoreLanguagePreference} from "@/src/i18n";
 import {restoreThemePreference} from "@/src/theme/themePreference";
 import {useTheme} from "@/src/theme/useTheme";
+import {purgeExpiredCache} from "@/src/utils/cache";
 
 export default function RootLayout() {
     // Même fond que les écrans : évite un flash pendant les transitions
@@ -21,6 +22,15 @@ export default function RootLayout() {
 
     useEffect(() => {
         Promise.all([restoreThemePreference(), restoreLanguagePreference(), restoreRegion()]).then(() => setReady(true));
+    }, []);
+
+    // Au lancement et à chaque retour dans l'app, qui peut rester des jours en arrière-plan
+    useEffect(() => {
+        purgeExpiredCache();
+        const subscription = AppState.addEventListener("change", (state) => {
+            if (state === "active") purgeExpiredCache();
+        });
+        return () => subscription.remove();
     }, []);
 
     // Lecture locale très courte : évite d'afficher le mauvais thème ou la mauvaise langue au lancement
