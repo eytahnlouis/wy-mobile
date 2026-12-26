@@ -1,5 +1,5 @@
 import apiClient from "./client";
-import * as SecureStore from "expo-secure-store";
+import { clearSession, getAccessToken, saveSession } from "./session";
 
 //  JWT Authentication Service
 export const login = {
@@ -33,18 +33,16 @@ export const login = {
 
     const { access, refresh } = response.data;
 
-    await SecureStore.setItemAsync("userToken", access);
-    await SecureStore.setItemAsync("refreshToken", refresh);
+    await saveSession(access, refresh);
 
     return response.data;
   },
   isLoggedIn: async () => {
-    return !!(await SecureStore.getItemAsync("userToken"));
+    return !!(await getAccessToken());
   },
 
   logout: async () => {
-    await SecureStore.deleteItemAsync("userToken");
-    await SecureStore.deleteItemAsync("refreshToken");
+    await clearSession();
   },
 
   /** Suppression définitive du compte connecté ; le mot de passe est redemandé par le serveur. */
@@ -53,7 +51,7 @@ export const login = {
   },
 
   getCurrentUser: async () => {
-    const token = await SecureStore.getItemAsync("userToken");
+    const token = await getAccessToken();
     if (!token) return null;
 
     try {

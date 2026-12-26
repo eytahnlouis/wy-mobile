@@ -1,9 +1,8 @@
 import {useEffect, useRef, useCallback, useState} from "react";
-import * as SecureStore from "expo-secure-store";
+import {getAccessToken, isTokenExpired, refreshSession} from "../api/session";
 
 interface UseTrackingOptions {
     busLineId: string | null;
-    authToken?: string;
     onBusUpdate?: (data: BusUpdateMessage) => void;
 }
 
@@ -32,7 +31,7 @@ export type TrackingMessage =
 /** @deprecated garder pour compatibilité : utiliser TrackingMessage. */
 export type BusUpdateMessage = TrackingMessage;
 
-const useTracking = ({busLineId, authToken, onBusUpdate}: UseTrackingOptions) => {
+const useTracking = ({busLineId, onBusUpdate}: UseTrackingOptions) => {
     const ws = useRef<InstanceType<typeof globalThis.WebSocket> | null>(null);
     const retryCount = useRef(0);
     const heartbeatInterval = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -41,15 +40,16 @@ const useTracking = ({busLineId, authToken, onBusUpdate}: UseTrackingOptions) =>
     // Refs pour garder les valeurs à jour sans re-déclencher les callbacks/effects
     const busLineIdRef = useRef(busLineId);
     const onBusUpdateRef = useRef(onBusUpdate);
-    const authTokenRef = useRef(authToken);
+    // Numéro de la tentative en cours : une réponse arrivée après une déconnexion est ignorée
+    const attemptRef = useRef(0);
+    // Jeton obtenu après un refus du serveur : s'il est refusé à son tour, on n'insiste pas
+    const renewedTokenRef = useRef<string | null>(null);
 
     const [isConnected, setIsConnected] = useState(false);
-    const MAX_RETRIES = 10;
 
     // Mise à jour des refs à chaque render
     busLineIdRef.current = busLineId;
     onBusUpdateRef.current = onBusUpdate;
-    if (authToken) authTokenRef.current = authToken;
 
     const stopHeartBeat = useCallback(() => {
         if (heartbeatInterval.current) {
@@ -60,6 +60,7 @@ const useTracking = ({busLineId, authToken, onBusUpdate}: UseTrackingOptions) =>
 
     //  Fonction de déconnexion réutilisable
     const disconnect = useCallback(() => {
+        attemptRef.current++;
         stopHeartBeat();
 
         if (reconnectTimeout.current) {
@@ -86,7 +87,17 @@ const useTracking = ({busLineId, authToken, onBusUpdate}: UseTrackingOptions) =>
         }, 10000);
     }, [stopHeartBeat]);
 
-    const connect = useCallback(() => {
+    /** Session impossible à renouveler : on arrête tout et l'écran invite à se reconnecter. */
+    const endSession = useCallback(() => {
+        disconnect();
+        onBusUpdateRef.current?.({
+            type: "error",
+            code: "authentication_required",
+            detail: "Session expired",
+        });
+    }, [disconnect]);
+
+    const connect = useCallback(async () => {
         if (!busLineIdRef.current) return;
 
         // Évite de réouvrir une socket si une connexion est déjà active/en cours
@@ -98,11 +109,60 @@ const useTracking = ({busLineId, authToken, onBusUpdate}: UseTrackingOptions) =>
             return;
         }
 
-        const tokenParam = authTokenRef.current ? `&token=${authTokenRef.current}` : "";
-        const socketUrl = `${process.env.EXPO_PUBLIC_TRACKING_API_URL}?bus_line_id=${busLineIdRef.current}${tokenParam}`;
+        const attempt = ++attemptRef.current;
+
+        // Sans limite d'essais : après une longue zone blanche, le trajet en cours doit reprendre seul
+        const scheduleReconnect = () => {
+            const delay = Math.min(1000 * 2 ** retryCount.current, 30000);
+            retryCount.current++;
+            reconnectTimeout.current = setTimeout(connect, delay);
+        };
+
+        // Relu à chaque connexion : le jeton a pu expirer ou être renouvelé depuis la précédente
+        let token: string | null;
+        try {
+            token = await getAccessToken();
+        } catch (e) {
+            console.error("Erreur de récupération du token:", e);
+            if (attempt === attemptRef.current) scheduleReconnect();
+            return;
+        }
+        if (token && isTokenExpired(token)) {
+            const result = await refreshSession();
+            if (result.status === "renewed") token = result.token;
+            else if (result.status === "rejected") token = null;
+            // "unavailable" : on tente l'ancien jeton, le serveur tranchera
+        }
+        if (attempt !== attemptRef.current) return;
+        if (!token) {
+            endSession();
+            return;
+        }
+
+        const socketToken = token;
+        const socketUrl = `${process.env.EXPO_PUBLIC_TRACKING_API_URL}?bus_line_id=${busLineIdRef.current}&token=${socketToken}`;
 
         const socket = new globalThis.WebSocket(socketUrl);
         ws.current = socket;
+
+        /** Le serveur refuse le jeton : on le renouvelle une fois, puis on se reconnecte. */
+        const renewAndReconnect = async () => {
+            // Socket fermée d'abord : aucune position n'est envoyée pendant le renouvellement
+            disconnect();
+            if (renewedTokenRef.current === socketToken && !isTokenExpired(socketToken)) {
+                endSession();
+                return;
+            }
+            const renewal = attemptRef.current;
+            const result = await refreshSession();
+            if (renewal !== attemptRef.current) return;
+            if (result.status === "renewed") {
+                renewedTokenRef.current = result.token;
+                connect();
+            } else {
+                endSession();
+            }
+        };
 
         socket.onopen = () => {
             setIsConnected(true);
@@ -117,9 +177,13 @@ const useTracking = ({busLineId, authToken, onBusUpdate}: UseTrackingOptions) =>
         };
 
         socket.onmessage = (event) => {
+            // Une socket abandonnée peut encore livrer des messages déjà reçus
+            if (ws.current !== socket) return;
             try {
                 const data = JSON.parse(event.data);
-                if (data.type !== "pong" && onBusUpdateRef.current) {
+                if (data.type === "error" && data.code === "authentication_required") {
+                    renewAndReconnect();
+                } else if (data.type !== "pong" && onBusUpdateRef.current) {
                     onBusUpdateRef.current(data);
                 }
             } catch (e) {
@@ -136,45 +200,17 @@ const useTracking = ({busLineId, authToken, onBusUpdate}: UseTrackingOptions) =>
             console.warn(`WebSocket closed (${e.code}), attempting reconnect...`);
             ws.current = null;
             stopHeartBeat();
-
-            if (retryCount.current < MAX_RETRIES) {
-                const delay = Math.min(1000 * 2 ** retryCount.current, 30000);
-                retryCount.current++;
-                reconnectTimeout.current = setTimeout(connect, delay);
-            } else {
-                console.error("WebSocket reconnect failed: max retries reached");
-            }
+            scheduleReconnect();
         };
-    }, [startHeartBeat, stopHeartBeat]);
+    }, [disconnect, endSession, startHeartBeat, stopHeartBeat]);
 
-    // Cycle de vie principal : Récupération du Token + Connexion
+    // Cycle de vie principal : connexion dès qu'une ligne est choisie
     useEffect(() => {
-        let isMounted = true;
-
-        const initAndConnect = async () => {
-            if (!authTokenRef.current) {
-                try {
-                    const storedToken = await SecureStore.getItemAsync("userToken");
-                    if (storedToken && isMounted) {
-                        authTokenRef.current = storedToken;
-                    }
-                } catch (e) {
-                    console.error("Erreur de récupération du token:", e);
-                }
-            }
-
-            if (busLineId && isMounted) {
-                connect();
-            }
-        };
-
-        initAndConnect();
+        retryCount.current = 0;
+        if (busLineId) connect();
 
         // 🧹 Nettoyage automatique si busLineId change ou au démontage
-        return () => {
-            isMounted = false;
-            disconnect();
-        };
+        return disconnect;
     }, [busLineId, connect, disconnect]);
 
     const sendLocation = useCallback(
