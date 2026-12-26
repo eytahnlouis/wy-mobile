@@ -17,9 +17,8 @@ export interface StopArrivals {
     arrivals: Arrival[];
 }
 
-// Mock actif tant que le backend n'expose pas /stops/{id}/arrivals/.
-// Mettre EXPO_PUBLIC_MOCK_ARRIVALS=false pour appeler le vrai endpoint.
-export const USE_MOCK_ARRIVALS = process.env.EXPO_PUBLIC_MOCK_ARRIVALS !== "false";
+// Horaires et arrêts fictifs, pour développer sans backend : EXPO_PUBLIC_MOCK_ARRIVALS=true.
+export const USE_MOCK_ARRIVALS = process.env.EXPO_PUBLIC_MOCK_ARRIVALS === "true";
 
 export const MOCK_STOPS: StopPoint[] = [
     {stop_id: "mock-1", name: "Évry-Courcouronnes (gare)", lat: 48.6296, lon: 2.4407},

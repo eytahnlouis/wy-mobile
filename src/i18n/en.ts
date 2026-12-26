@@ -16,9 +16,7 @@ export const en: Messages = {
     },
     errors: {
         arrivals: "Couldn't load arrival times.",
-        stopsStale: "Stops may be out of date (offline)",
         stops: "Couldn't load the stops",
-        linesStale: "List may be out of date (offline)",
         lines: "Couldn't load the bus lines",
         locationDenied: "Allow location access to see buses near you.",
         position: "Couldn't find your position.",
@@ -79,7 +77,7 @@ export const en: Messages = {
     },
     login: {
         title: "Log in",
-        driversOnly: "For drivers only. Passengers don't need an account.",
+        driversOnly: "For drivers only. Passengers don't need an account. They see your vehicle's license plate, never your name.",
         submit: "Log in",
         missingFields: "Please fill in all the fields.",
         failed: "Couldn't log in",
@@ -93,7 +91,7 @@ export const en: Messages = {
         confirmPassword: "Confirm password",
         plate: "License plate",
         title: "Driver account",
-        subtitle: "We'll check your license plate before turning on your access.",
+        subtitle: "We'll check your license plate before turning on your access. Passengers will see it, but never your name.",
         submit: "Create my account",
         login: "Already have an account? Log in",
         invalidEmail: "Please enter a valid email address.",

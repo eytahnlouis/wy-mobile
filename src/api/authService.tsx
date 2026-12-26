@@ -1,4 +1,6 @@
 import apiClient from "./client";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { RECENT_DESTINATIONS_KEY } from "../utils/cache";
 import { clearSession, getAccessToken, saveSession } from "./session";
 
 //  JWT Authentication Service
@@ -43,6 +45,8 @@ export const login = {
 
   logout: async () => {
     await clearSession();
+    // Les trajets d'un conducteur ne restent pas sur le téléphone après son départ
+    await AsyncStorage.removeItem(RECENT_DESTINATIONS_KEY).catch(() => undefined);
   },
 
   /** Suppression définitive du compte connecté ; le mot de passe est redemandé par le serveur. */
