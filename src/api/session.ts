@@ -4,9 +4,9 @@ import * as SecureStore from "expo-secure-store";
 const ACCESS_KEY = "userToken";
 const REFRESH_KEY = "refreshToken";
 
-// À CONFIRMER côté backend (wy-app) : adresse déduite de /auth/login/, corps et réponse
-// au format de Simple JWT ({refresh} -> {access}, et {refresh} si les jetons tournent).
-const REFRESH_PATH = "/auth/refresh/";
+// À CONFIRMER côté backend (wy-app) : corps et réponse au format de Simple JWT
+// ({refresh} -> {access}, et {refresh} si les jetons tournent).
+const REFRESH_PATH = "/auth/login/refresh/";
 const REFRESH_TIMEOUT_MS = 10000;
 
 /** Renouvelle un peu avant l'expiration, pour que le jeton soit encore valable à l'arrivée. */
