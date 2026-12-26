@@ -5,6 +5,7 @@ import {useKnownRegions} from "../hooks/useKnownRegions";
 import {useMessages} from "../i18n";
 import {type Theme, useThemedStyles} from "../theme/useTheme";
 import {normalize} from "../utils/text";
+import {Appear} from "./ui/Appear";
 import {Button} from "./ui/Button";
 import {TextField} from "./ui/TextField";
 
@@ -52,19 +53,20 @@ export function RegionForm({value, onChange, submitLabel, onSubmit}: RegionFormP
                     returnKeyType="done"
                     onSubmitEditing={submit}
                 />
-                {suggestions.map((name) => (
-                    <TouchableOpacity
-                        key={name}
-                        style={styles.suggestion}
-                        onPress={() => {
-                            setEdited(true);
-                            onChange(name);
-                        }}
-                        accessibilityRole="button"
-                    >
-                        <Feather name="map-pin" size={18} color={c.accent}/>
-                        <Text style={styles.suggestionText} numberOfLines={1}>{name}</Text>
-                    </TouchableOpacity>
+                {suggestions.map((name, i) => (
+                    <Appear key={name} index={i}>
+                        <TouchableOpacity
+                            style={styles.suggestion}
+                            onPress={() => {
+                                setEdited(true);
+                                onChange(name);
+                            }}
+                            accessibilityRole="button"
+                        >
+                            <Feather name="map-pin" size={18} color={c.accent}/>
+                            <Text style={styles.suggestionText} numberOfLines={1}>{name}</Text>
+                        </TouchableOpacity>
+                    </Appear>
                 ))}
             </View>
             <Button label={submitLabel} onPress={submit} disabled={!typed}/>

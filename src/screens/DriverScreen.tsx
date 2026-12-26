@@ -1,5 +1,5 @@
 import React, {useEffect, useRef, useState} from "react";
-import {Pressable, StyleSheet, TouchableOpacity, View} from "react-native";
+import {Pressable, StyleSheet, View} from "react-native";
 import MapView, {Marker} from "react-native-maps";
 import {SafeAreaView} from "react-native-safe-area-context";
 import {StatusBar} from "expo-status-bar";
@@ -10,11 +10,13 @@ import {DestinationPicker} from "../components/DestinationPicker";
 import {DriverControls} from "../components/DriverController";
 import {MainMenu} from "../components/MainMenu";
 import {BURGER_RIGHT, BURGER_SIZE, BURGER_TOP, HamburgerButton} from "../components/MenuControls";
+import {PressableScale} from "../components/ui/PressableScale";
 import {useBusStops} from "../hooks/useBusStops";
 import {useLocation} from "../hooks/useLocation";
 import {useColorScheme} from "../hooks/use-color-scheme";
 import {dayMapStyle, nightMapStyle} from "../theme/mapStyle";
 import {useMessages} from "../i18n";
+import {motion} from "../theme/motion";
 import {type Theme, useThemedStyles} from "../theme/useTheme";
 import {wy} from "../theme/wy";
 
@@ -35,6 +37,15 @@ export default function DriverScreen() {
     const [isFull, setIsFull] = useState(false);
     const [pickerOpen, setPickerOpen] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false);
+
+    // La carte est lourde à créer : on attend que l'écran ait fini de glisser, sinon la transition saccade
+    const [showMap, setShowMap] = useState(false);
+    // Android ignore les déplacements demandés avant que la carte soit prête
+    const [mapReady, setMapReady] = useState(false);
+    useEffect(() => {
+        const timer = setTimeout(() => setShowMap(true), motion.screen);
+        return () => clearTimeout(timer);
+    }, []);
 
     const {stops} = useBusStops(busLineId);
 
@@ -60,31 +71,34 @@ export default function DriverScreen() {
 
     // Centre la carte sur le conducteur à la première position reçue
     useEffect(() => {
-        if (location && !hasCentered.current) {
+        if (location && mapReady && !hasCentered.current) {
             hasCentered.current = true;
             recenter();
         }
-    }, [location]); // eslint-disable-line react-hooks/exhaustive-deps
+    }, [location, mapReady]); // eslint-disable-line react-hooks/exhaustive-deps
 
     return (
         <View style={styles.screen}>
-            <MapView
-                ref={mapRef}
-                style={StyleSheet.absoluteFillObject}
-                showsUserLocation
-                showsMyLocationButton={false}
-                showsCompass={false}
-                customMapStyle={scheme === "dark" ? nightMapStyle : dayMapStyle}
-            >
-                {stops.map((lineStop) => (
-                    <Marker
-                        key={lineStop.id}
-                        coordinate={{latitude: lineStop.stop.lat, longitude: lineStop.stop.lon}}
-                        title={lineStop.stop.name}
-                        pinColor={wy.green}
-                    />
-                ))}
-            </MapView>
+            {showMap && (
+                <MapView
+                    ref={mapRef}
+                    style={StyleSheet.absoluteFillObject}
+                    onMapReady={() => setMapReady(true)}
+                    showsUserLocation
+                    showsMyLocationButton={false}
+                    showsCompass={false}
+                    customMapStyle={scheme === "dark" ? nightMapStyle : dayMapStyle}
+                >
+                    {stops.map((lineStop) => (
+                        <Marker
+                            key={lineStop.id}
+                            coordinate={{latitude: lineStop.stop.lat, longitude: lineStop.stop.lon}}
+                            title={lineStop.stop.name}
+                            pinColor={wy.green}
+                        />
+                    ))}
+                </MapView>
+            )}
 
             {pickerOpen && <Pressable style={StyleSheet.absoluteFill} onPress={() => setPickerOpen(false)}/>}
 
@@ -103,9 +117,15 @@ export default function DriverScreen() {
             {/* Même position que sur l'accueil (maquette p.5), le bouton de localisation juste dessous */}
             <SafeAreaView style={styles.rightColumn} edges={["top"]} pointerEvents="box-none">
                 <HamburgerButton onPress={() => setMenuOpen(true)}/>
-                <TouchableOpacity style={styles.locate} onPress={() => recenter()} accessibilityLabel={t.driver.locateMe}>
+                <PressableScale
+                    style={styles.locate}
+                    pressedScale={0.92}
+                    onPress={() => recenter()}
+                    accessibilityRole="button"
+                    accessibilityLabel={t.driver.locateMe}
+                >
                     <Feather name="navigation" size={22} color={c.accent}/>
-                </TouchableOpacity>
+                </PressableScale>
             </SafeAreaView>
 
             <MainMenu visible={menuOpen} onClose={() => setMenuOpen(false)}/>

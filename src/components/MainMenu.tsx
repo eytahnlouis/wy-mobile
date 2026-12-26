@@ -1,11 +1,12 @@
 import {type ComponentProps, useEffect, useState} from "react";
-import {Alert, Modal, Pressable, StyleSheet, Text, TouchableOpacity, View} from "react-native";
+import {Alert, Animated, Modal, Pressable, StyleSheet, Text, TouchableOpacity, View} from "react-native";
 import {useSafeAreaInsets} from "react-native-safe-area-context";
 import {usePathname, useRouter} from "expo-router";
 import Feather from "@expo/vector-icons/Feather";
 import {login} from "../api/authService";
 import {BURGER_RIGHT, BURGER_TOP, HamburgerButton} from "./MenuControls";
 import {useMessages} from "../i18n";
+import {easeOut, motion, useReduceMotion} from "../theme/motion";
 import {type Theme, useThemedStyles} from "../theme/useTheme";
 import {wy} from "../theme/wy";
 
@@ -29,6 +30,25 @@ export function MainMenu({visible, onClose}: MainMenuProps) {
     // pour que le bouton fermer tombe exactement sur le bouton menu de l'écran en dessous.
     const insets = useSafeAreaInsets();
     const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+    // Le Modal reste monté le temps de l'animation de fermeture
+    const reduceMotion = useReduceMotion();
+    const [mounted, setMounted] = useState(visible);
+    const [progress] = useState(() => new Animated.Value(0));
+    if (visible && !mounted) setMounted(true);
+
+    useEffect(() => {
+        const animation = Animated.timing(progress, {
+            toValue: visible ? 1 : 0,
+            duration: visible ? motion.base : motion.fast,
+            easing: easeOut,
+            useNativeDriver: true,
+        });
+        animation.start(({finished}) => {
+            if (finished && !visible) setMounted(false);
+        });
+        return () => animation.stop();
+    }, [progress, visible]);
 
     // Relu à chaque ouverture : la connexion a pu changer depuis le dernier affichage
     useEffect(() => {
@@ -82,11 +102,26 @@ export function MainMenu({visible, onClose}: MainMenuProps) {
     const burgerTop = insets.top + BURGER_TOP;
 
     return (
-        <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+        <Modal visible={mounted} transparent animationType="none" onRequestClose={onClose}>
             {/* Toucher à côté referme ; les lecteurs d'écran ont le bouton fermer */}
-            <Pressable style={styles.veil} onPress={onClose} accessible={false}/>
-            <View style={styles.center} pointerEvents="box-none">
-                <View style={styles.panel}>
+            <Animated.View style={[styles.veil, {opacity: progress}]}>
+                <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessible={false}/>
+            </Animated.View>
+            <View style={styles.center} pointerEvents={visible ? "box-none" : "none"}>
+                <Animated.View
+                    style={[
+                        styles.panel,
+                        {
+                            opacity: progress,
+                            transform: [{
+                                scale: progress.interpolate({
+                                    inputRange: [0, 1],
+                                    outputRange: [reduceMotion ? 1 : 0.92, 1],
+                                }),
+                            }],
+                        },
+                    ]}
+                >
                     {items.map(({icon, label, onPress}, i) => (
                         <TouchableOpacity
                             key={icon}
@@ -98,9 +133,9 @@ export function MainMenu({visible, onClose}: MainMenuProps) {
                             <Text style={styles.itemText}>{label}</Text>
                         </TouchableOpacity>
                     ))}
-                </View>
+                </Animated.View>
             </View>
-            <HamburgerButton open onPress={onClose} style={{...styles.burger, top: burgerTop}}/>
+            <HamburgerButton open={visible} onPress={onClose} style={{...styles.burger, top: burgerTop}}/>
         </Modal>
     );
 }

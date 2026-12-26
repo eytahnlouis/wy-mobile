@@ -1,6 +1,7 @@
-import {ActivityIndicator, StyleSheet, Text, TouchableOpacity} from "react-native";
+import {ActivityIndicator, StyleSheet, Text} from "react-native";
 import {type Theme, useThemedStyles} from "@/src/theme/useTheme";
 import {wy} from "@/src/theme/wy";
+import {PressableScale} from "./PressableScale";
 
 type ButtonProps = {
     label: string;
@@ -16,7 +17,7 @@ export function Button({label, onPress, variant = "primary", loading = false, di
     const inactive = loading || disabled;
 
     return (
-        <TouchableOpacity
+        <PressableScale
             style={[styles.button, styles[variant], inactive && styles.inactive]}
             onPress={onPress}
             disabled={inactive}
@@ -29,7 +30,7 @@ export function Button({label, onPress, variant = "primary", loading = false, di
             ) : (
                 <Text style={[styles.label, variant === "text" && styles.labelText]}>{label}</Text>
             )}
-        </TouchableOpacity>
+        </PressableScale>
     );
 }
 

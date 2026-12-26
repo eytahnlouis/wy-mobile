@@ -1,13 +1,14 @@
-import React, {useState, useRef, useEffect} from "react";
+import React, {useCallback, useState, useRef, useEffect} from "react";
 import MapView from "react-native-maps";
-import {StyleSheet, View, TouchableOpacity} from "react-native";
+import {StyleSheet, View} from "react-native";
 import {BusCard} from "../components/Home/BusCard";
 import {useLocation} from "../hooks/useLocation";
-import {router} from "expo-router";
+import {router, useFocusEffect} from "expo-router";
 import {StatusBar} from "expo-status-bar";
 import {SafeAreaView} from "react-native-safe-area-context";
 import {BURGER_RIGHT, BURGER_TOP, HamburgerButton} from "../components/MenuControls";
 import {MainMenu} from "../components/MainMenu";
+import {Appear} from "../components/ui/Appear";
 import {useColorScheme} from "../hooks/use-color-scheme";
 import {dayMapStyle, nightMapStyle} from "../theme/mapStyle";
 
@@ -18,8 +19,18 @@ export default function HomeScreen() {
 
     const {location} = useLocation();
     const mapRef = useRef<MapView>(null);
+    // Android ignore les déplacements demandés avant que la carte soit prête
+    const [mapReady, setMapReady] = useState(false);
+    // Dès que l'utilisateur déplace la carte, on ne la lui reprend plus des mains,
+    // jusqu'à son prochain passage sur l'accueil
+    const userMovedMap = useRef(false);
+    useFocusEffect(
+        useCallback(() => {
+            userMovedMap.current = false;
+        }, []),
+    );
     useEffect(() => {
-        if (location && mapRef.current) {
+        if (location && mapReady && mapRef.current && !userMovedMap.current) {
             mapRef.current.animateToRegion(
                 {
                     latitude: location.coords.latitude,
@@ -30,7 +41,7 @@ export default function HomeScreen() {
                 1000,
             ); // 1000ms d'animation
         }
-    }, [location]);
+    }, [location, mapReady]);
 
     // quand la location arrive, anime la caméra
 
@@ -110,12 +121,15 @@ export default function HomeScreen() {
         <MapView
             ref={mapRef}
             style={StyleSheet.absoluteFillObject}
+            onMapReady={() => setMapReady(true)}
             scrollEnabled // drag pour bouger
             zoomEnabled // pinch pour zoomer
             rotateEnabled // rotation
             pitchEnabled // inclinaison
             showsUserLocation
-            followsUserLocation
+            onPanDrag={() => {
+                userMovedMap.current = true;
+            }}
             customMapStyle={scheme === "dark" ? nightMapStyle : dayMapStyle}
         />
             <SafeAreaView style={styles.HamburgerButton} edges={["top"]}>
@@ -124,9 +138,9 @@ export default function HomeScreen() {
             <MainMenu visible={isOpen} onClose={() => setIsOpen(false)}/>
 
             <View style={{flex: 1, backgroundColor: "transparent"}} pointerEvents="box-none">
-                <View style={styles.card}>
+                <Appear style={styles.card} distance={40}>
                     <BusCard/>
-                </View>
+                </Appear>
             </View>
             <StatusBar style="auto"/>
         </View>

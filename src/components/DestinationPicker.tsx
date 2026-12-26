@@ -1,11 +1,13 @@
 import React, {useEffect, useMemo, useState} from "react";
-import {StyleSheet, Text, TextInput, TouchableOpacity, View} from "react-native";
+import {StyleSheet, Text, TextInput, TouchableOpacity} from "react-native";
 import Feather from "@expo/vector-icons/Feather";
 import {BusLine, useBusLines} from "../hooks/useBusLines";
 import {useMessages} from "../i18n";
 import {type Theme, useThemedStyles} from "../theme/useTheme";
 import {readCache, RECENT_DESTINATIONS_KEY, writeCache} from "../utils/cache";
 import {normalize} from "../utils/text";
+import {Appear} from "./ui/Appear";
+import {PressableScale} from "./ui/PressableScale";
 
 const MAX_RECENTS = 3;
 const MAX_RESULTS = 6;
@@ -65,7 +67,7 @@ export function DestinationPicker({selectedLineId, onSelect, disabled = false, o
 
     if (!open) {
         return (
-            <TouchableOpacity
+            <PressableScale
                 style={[styles.pill, disabled && styles.locked]}
                 onPress={() => setOpen(true)}
                 disabled={disabled || loading}
@@ -75,12 +77,12 @@ export function DestinationPicker({selectedLineId, onSelect, disabled = false, o
                     {loading ? t.driver.loading : selectedLine ? selectedLine.name : t.driver.destination}
                 </Text>
                 <Feather name="arrow-up" size={24} color={c.text}/>
-            </TouchableOpacity>
+            </PressableScale>
         );
     }
 
     return (
-        <View style={styles.panel}>
+        <Appear style={styles.panel} distance={-8}>
                 <TextInput
                     style={styles.search}
                     value={query}
@@ -99,7 +101,7 @@ export function DestinationPicker({selectedLineId, onSelect, disabled = false, o
                     </TouchableOpacity>
                 ))}
                 {!items.length && <Text style={styles.empty}>{error ? t.errors[error] : t.driver.noLine}</Text>}
-        </View>
+        </Appear>
     );
 }
 

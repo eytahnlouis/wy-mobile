@@ -6,6 +6,7 @@ import Constants from "expo-constants";
 import * as Location from "expo-location";
 import {isAxiosError} from "axios";
 import {login} from "../api/authService";
+import {Appear} from "../components/ui/Appear";
 import {Button} from "../components/ui/Button";
 import {FormScreen} from "../components/ui/FormScreen";
 import {TextField} from "../components/ui/TextField";
@@ -193,7 +194,7 @@ export default function SettingsScreen() {
                             <Text style={[styles.rowLabel, styles.danger]}>{t.settings.deleteAccount}</Text>
                         </TouchableOpacity>
                     ) : (
-                        <View style={styles.deleteBox}>
+                        <Appear style={styles.deleteBox}>
                             <Text style={styles.deleteText}>{t.settings.deleteWarning}</Text>
                             <TextField
                                 label={t.common.password}
@@ -219,7 +220,7 @@ export default function SettingsScreen() {
                                 }}
                                 disabled={deleting}
                             />
-                        </View>
+                        </Appear>
                     )}
                 </View>
             )}

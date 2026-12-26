@@ -59,7 +59,7 @@ export default function RegisterScreen() {
             Alert.alert(
                 t.register.created,
                 t.register.createdDetail,
-                [{text: "OK", onPress: () => router.replace("/login")}],
+                [{text: "OK", onPress: () => router.dismissTo("/login")}],
             );
         } catch (error: any) {
             Alert.alert(t.register.failed, formatApiErrors(error?.response?.data, t));
@@ -112,7 +112,7 @@ export default function RegisterScreen() {
 
             <View style={styles.actions}>
                 <Button label={t.register.submit} onPress={handleRegister} loading={loading}/>
-                <Button variant="text" label={t.register.login} onPress={() => router.replace("/login")}/>
+                <Button variant="text" label={t.register.login} onPress={() => router.dismissTo("/login")}/>
             </View>
         </FormScreen>
     );

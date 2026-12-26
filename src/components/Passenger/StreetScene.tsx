@@ -1,8 +1,9 @@
-import {useEffect, useRef, useState} from "react";
-import {AccessibilityInfo, Animated, Easing, Pressable, StyleSheet, Text, useWindowDimensions, View} from "react-native";
+import {useEffect, useState} from "react";
+import {Animated, Easing, Pressable, StyleSheet, Text, useWindowDimensions, View} from "react-native";
 import type {Arrival} from "../../api/arrivalsService";
 import {useColorScheme} from "../../hooks/use-color-scheme";
 import {ARRIVALS_POLL_MS} from "../../hooks/useArrivals";
+import {easeOut, motion, useReduceMotion} from "../../theme/motion";
 import {arrivalKey} from "../../utils/departure";
 import {shortLineName} from "../../utils/line";
 import {BUS_HEIGHT, BUS_WIDTH, BusFront} from "./BusFront";
@@ -158,30 +159,36 @@ type DrivingBusProps = {
 };
 
 function DrivingBus({arrival, scale, pinLift, from, to, night, selected, onPress}: DrivingBusProps) {
-    const [progress] = useState(() => new Animated.Value(scale));
-    const reduceMotion = useRef(false);
+    const reduceMotion = useReduceMotion();
+    // Le bus arrive d'un peu plus loin, en fondu, plutôt que de surgir à sa place
+    const [progress] = useState(() => new Animated.Value(reduceMotion ? scale : scale * 0.8));
+    const [opacity] = useState(() => new Animated.Value(0));
+    const [entered, setEntered] = useState(false);
 
     useEffect(() => {
-        AccessibilityInfo.isReduceMotionEnabled().then((on) => {
-            reduceMotion.current = on;
-        });
-    }, []);
+        const fade = Animated.timing(opacity, {toValue: 1, duration: motion.base, useNativeDriver: true});
+        fade.start();
+        return () => fade.stop();
+    }, [opacity]);
 
     // Roule en continu jusqu'à la prochaine mise à jour des horaires
     useEffect(() => {
-        if (reduceMotion.current) {
+        if (reduceMotion) {
             progress.setValue(scale);
             return;
         }
         const drive = Animated.timing(progress, {
             toValue: scale,
-            duration: ARRIVALS_POLL_MS,
-            easing: Easing.linear,
+            // Un peu plus long que l'intervalle : le bus ne s'arrête pas en attendant la réponse du serveur
+            duration: entered ? ARRIVALS_POLL_MS * 1.15 : ENTER_MS,
+            easing: entered ? Easing.linear : easeOut,
             useNativeDriver: true,
         });
-        drive.start();
+        drive.start(({finished}) => {
+            if (finished) setEntered(true);
+        });
         return () => drive.stop();
-    }, [progress, scale]);
+    }, [progress, scale, reduceMotion, entered]);
 
     const along = (start: number, end: number) =>
         progress.interpolate({inputRange: [0, 1], outputRange: [start, end]});
@@ -192,6 +199,7 @@ function DrivingBus({arrival, scale, pinLift, from, to, night, selected, onPress
                 style={[
                     styles.bus,
                     {
+                        opacity,
                         transform: [
                             {translateX: along(from.x - BUS_WIDTH / 2, to.x - BUS_WIDTH / 2)},
                             // L'échelle s'applique au centre : on remonte d'une demi-hauteur pour garder les roues au sol
@@ -213,12 +221,17 @@ function DrivingBus({arrival, scale, pinLift, from, to, night, selected, onPress
             </Animated.View>
 
             {/* De loin la girouette est illisible : le numéro flotte au-dessus, à taille fixe */}
-            {scale < 0.6 && (
+            <Animated.View style={[StyleSheet.absoluteFill, {opacity}]} pointerEvents="none">
                 <Animated.View
-                    pointerEvents="none"
                     style={[
                         styles.pin,
                         {
+                            // S'efface en approchant, quand la girouette devient lisible
+                            opacity: progress.interpolate({
+                                inputRange: [0.55, 0.65],
+                                outputRange: [1, 0],
+                                extrapolate: "clamp",
+                            }),
                             transform: [
                                 {translateX: along(from.x - PIN_WIDTH / 2, to.x - PIN_WIDTH / 2)},
                                 {translateY: along(from.y - 28 - pinLift, to.y - BUS_HEIGHT - 28 - pinLift)},
@@ -230,12 +243,13 @@ function DrivingBus({arrival, scale, pinLift, from, to, night, selected, onPress
                         {shortLineName(arrival.line_name)}
                     </Text>
                 </Animated.View>
-            )}
+            </Animated.View>
         </>
     );
 }
 
 const PIN_WIDTH = 100;
+const ENTER_MS = 700;
 
 const styles = StyleSheet.create({
     scene: {overflow: "hidden"},

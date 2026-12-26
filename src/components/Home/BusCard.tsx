@@ -1,4 +1,4 @@
-import {ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View} from "react-native";
+import {ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View} from "react-native";
 import {router} from "expo-router";
 import Feather from "@expo/vector-icons/Feather";
 import {useAllStops} from "../../hooks/useAllStops";
@@ -9,6 +9,8 @@ import {type Theme, useThemedStyles} from "../../theme/useTheme";
 import {wy} from "../../theme/wy";
 import {arrivalKey} from "../../utils/departure";
 import {formatDistance} from "../../utils/geo";
+import {Appear} from "../ui/Appear";
+import {PressableScale} from "../ui/PressableScale";
 import {BusRow} from "./BusRow";
 
 // `navigate` plutôt que `push` : un double appui n'empile pas deux fois l'écran
@@ -30,16 +32,16 @@ export function BusCard() {
         if (!stop) {
             if (locError) {
                 return (
-                    <View style={styles.state}>
+                    <Appear style={styles.state}>
                         <Text style={styles.message}>{t.errors[locError]}</Text>
-                        <TouchableOpacity
+                        <PressableScale
                             onPress={refresh}
                             style={styles.retry}
                             accessibilityRole="button"
                         >
                             <Text style={styles.retryText}>{t.common.retry}</Text>
-                        </TouchableOpacity>
-                    </View>
+                        </PressableScale>
+                    </Appear>
                 );
             }
             // Des arrêts mais pas encore le plus proche : la position est en cours de calcul.
@@ -59,12 +61,13 @@ export function BusCard() {
                 )}
                 <ScrollView style={styles.list}>
                     {arrivals.map((arrival, i) => (
-                        <BusRow
-                            key={arrivalKey(arrival)}
-                            arrival={arrival}
-                            first={i === 0}
-                            onPress={() => openPassenger(arrivalKey(arrival))}
-                        />
+                        <Appear key={arrivalKey(arrival)} index={i}>
+                            <BusRow
+                                arrival={arrival}
+                                first={i === 0}
+                                onPress={() => openPassenger(arrivalKey(arrival))}
+                            />
+                        </Appear>
                     ))}
                 </ScrollView>
             </>
@@ -73,7 +76,7 @@ export function BusCard() {
 
     return (
         // Non accessible elle-même, pour laisser l'en-tête et chaque bus lisibles séparément
-        <Pressable style={styles.card} onPress={() => openPassenger()} accessible={false}>
+        <PressableScale style={styles.card} pressedScale={0.985} onPress={() => openPassenger()} accessible={false}>
             <Pressable
                 style={styles.header}
                 onPress={() => openPassenger()}
@@ -87,7 +90,7 @@ export function BusCard() {
                 <Feather name="chevron-right" size={22} color={c.cardMuted} style={styles.chevron}/>
             </Pressable>
             {renderContent()}
-        </Pressable>
+        </PressableScale>
     );
 }
 
@@ -104,9 +107,9 @@ function Loader() {
 function Message({text}: { text: string }) {
     const {styles} = useThemedStyles(createStyles);
     return (
-        <View style={styles.state}>
+        <Appear style={styles.state}>
             <Text style={styles.message}>{text}</Text>
-        </View>
+        </Appear>
     );
 }
 
