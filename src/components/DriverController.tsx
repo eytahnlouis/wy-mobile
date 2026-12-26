@@ -1,6 +1,8 @@
 import React, {useCallback, useEffect, useRef, useState} from "react";
 import {Alert, Animated, StyleSheet, Text, View} from "react-native";
+import {useKeepAwake} from "expo-keep-awake";
 import * as Location from "expo-location";
+import {useRouter} from "expo-router";
 import useTracking, {TrackingMessage} from "../hooks/useTracking";
 import {type Messages, useMessages} from "../i18n";
 import {easeOut, motion} from "../theme/motion";
@@ -20,10 +22,17 @@ interface DriverControlsProps {
 
 type ServerErrorCode = keyof Messages["driver"]["serverErrors"];
 
+/** Monté seulement pendant le trajet : écran verrouillé, le GPS et la connexion s'interrompraient. */
+const KeepScreenOn = () => {
+    useKeepAwake();
+    return null;
+};
+
 /** Maquette p.2 / p.8 — bouton PLEIN, barre verte et bouton START / STOP. */
 export const DriverControls = ({isTracking, setIsTracking, isFull, setIsFull, busLineId}: DriverControlsProps) => {
     const {styles} = useThemedStyles(createStyles);
     const t = useMessages();
+    const router = useRouter();
     const lastCoords = useRef<{ latitude: number; longitude: number } | null>(null);
     const isFullRef = useRef(isFull);
     // Lu dans le suivi GPS, qui ne doit pas redémarrer au changement de langue
@@ -37,13 +46,22 @@ export const DriverControls = ({isTracking, setIsTracking, isFull, setIsFull, bu
             const text = msg.type === "error" && t.driver.serverErrors[msg.code as ServerErrorCode];
             if (text) {
                 setIsTracking(false);
-                Alert.alert(t.driver.sharingStopped, text);
+                // Sans session valable, cet écran ne peut plus rien partager : retour à la connexion
+                const buttons =
+                    msg.code === "authentication_required"
+                        ? [{text: t.login.submit, onPress: () => router.replace("/login")}]
+                        : undefined;
+                Alert.alert(t.driver.sharingStopped, text, buttons);
             }
         },
-        [setIsTracking, t],
+        [router, setIsTracking, t],
     );
 
-    const {sendLocation, isConnected} = useTracking({busLineId, onBusUpdate: handleMessage});
+    // Connecté uniquement en service : STOP ferme la connexion, aucune position ne peut plus partir
+    const {sendLocation, isConnected} = useTracking({
+        busLineId: isTracking ? busLineId : null,
+        onBusUpdate: handleMessage,
+    });
 
     // Suivi GPS pendant le trajet
     useEffect(() => {
@@ -61,6 +79,7 @@ export const DriverControls = ({isTracking, setIsTracking, isFull, setIsFull, bu
             const sub = await Location.watchPositionAsync(
                 {accuracy: Location.Accuracy.High, distanceInterval: 10, timeInterval: 3000},
                 (location) => {
+                    if (cancelled) return;
                     lastCoords.current = location.coords;
                     sendLocation(location.coords.latitude, location.coords.longitude, isFullRef.current);
                 },
@@ -72,16 +91,18 @@ export const DriverControls = ({isTracking, setIsTracking, isFull, setIsFull, bu
         return () => {
             cancelled = true;
             subscription?.remove();
+            // Oubliée à la fin du service, pour ne pas être renvoyée au trajet suivant
+            lastCoords.current = null;
         };
     }, [isTracking, sendLocation, setIsTracking]);
 
-    // PLEIN : envoyé tout de suite, sans attendre que le bus bouge de 10 m
+    // PLEIN ou (re)connexion : envoyé tout de suite, sans attendre que le bus bouge de 10 m
     useEffect(() => {
         isFullRef.current = isFull;
         if (isTracking && lastCoords.current) {
             sendLocation(lastCoords.current.latitude, lastCoords.current.longitude, isFull);
         }
-    }, [isFull]); // eslint-disable-line react-hooks/exhaustive-deps
+    }, [isFull, isConnected]); // eslint-disable-line react-hooks/exhaustive-deps
 
     // Fondu entre les deux états du bouton PLEIN
     const [fullness] = useState(() => new Animated.Value(isFull ? 1 : 0));
@@ -104,6 +125,7 @@ export const DriverControls = ({isTracking, setIsTracking, isFull, setIsFull, bu
 
     return (
         <View style={styles.container} pointerEvents="box-none">
+            {isTracking && <KeepScreenOn/>}
             <PressableScale
                 style={styles.fullPill}
                 onPress={() => setIsFull(!isFull)}
