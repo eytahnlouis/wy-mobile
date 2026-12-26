@@ -46,7 +46,6 @@ const useTracking = ({busLineId, onBusUpdate}: UseTrackingOptions) => {
     const renewedTokenRef = useRef<string | null>(null);
 
     const [isConnected, setIsConnected] = useState(false);
-    const MAX_RETRIES = 10;
 
     // Mise à jour des refs à chaque render
     busLineIdRef.current = busLineId;
@@ -112,14 +111,11 @@ const useTracking = ({busLineId, onBusUpdate}: UseTrackingOptions) => {
 
         const attempt = ++attemptRef.current;
 
+        // Sans limite d'essais : après une longue zone blanche, le trajet en cours doit reprendre seul
         const scheduleReconnect = () => {
-            if (retryCount.current < MAX_RETRIES) {
-                const delay = Math.min(1000 * 2 ** retryCount.current, 30000);
-                retryCount.current++;
-                reconnectTimeout.current = setTimeout(connect, delay);
-            } else {
-                console.error("WebSocket reconnect failed: max retries reached");
-            }
+            const delay = Math.min(1000 * 2 ** retryCount.current, 30000);
+            retryCount.current++;
+            reconnectTimeout.current = setTimeout(connect, delay);
         };
 
         // Relu à chaque connexion : le jeton a pu expirer ou être renouvelé depuis la précédente
