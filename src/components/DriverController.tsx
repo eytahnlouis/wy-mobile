@@ -1,5 +1,6 @@
 import React, {useCallback, useEffect, useRef} from "react";
 import {Alert, StyleSheet, Text, TouchableOpacity, View} from "react-native";
+import {useKeepAwake} from "expo-keep-awake";
 import * as Location from "expo-location";
 import {useRouter} from "expo-router";
 import useTracking, {TrackingMessage} from "../hooks/useTracking";
@@ -17,6 +18,12 @@ interface DriverControlsProps {
 }
 
 type ServerErrorCode = keyof Messages["driver"]["serverErrors"];
+
+/** Monté seulement pendant le trajet : écran verrouillé, le GPS et la connexion s'interrompraient. */
+const KeepScreenOn = () => {
+    useKeepAwake();
+    return null;
+};
 
 /** Maquette p.2 / p.8 — bouton PLEIN, barre verte et bouton START / STOP. */
 export const DriverControls = ({isTracking, setIsTracking, isFull, setIsFull, busLineId}: DriverControlsProps) => {
@@ -104,6 +111,7 @@ export const DriverControls = ({isTracking, setIsTracking, isFull, setIsFull, bu
 
     return (
         <View style={styles.container} pointerEvents="box-none">
+            {isTracking && <KeepScreenOn/>}
             <TouchableOpacity
                 style={[styles.fullPill, isFull && styles.fullPillActive]}
                 onPress={() => setIsFull(!isFull)}
