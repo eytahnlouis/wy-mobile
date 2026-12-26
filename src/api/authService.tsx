@@ -1,7 +1,7 @@
 import apiClient from "./client";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import * as SecureStore from "expo-secure-store";
-import {RECENT_DESTINATIONS_KEY} from "../utils/cache";
+import { RECENT_DESTINATIONS_KEY } from "../utils/cache";
+import { clearSession, getAccessToken, saveSession } from "./session";
 
 //  JWT Authentication Service
 export const login = {
@@ -35,18 +35,16 @@ export const login = {
 
     const { access, refresh } = response.data;
 
-    await SecureStore.setItemAsync("userToken", access);
-    await SecureStore.setItemAsync("refreshToken", refresh);
+    await saveSession(access, refresh);
 
     return response.data;
   },
   isLoggedIn: async () => {
-    return !!(await SecureStore.getItemAsync("userToken"));
+    return !!(await getAccessToken());
   },
 
   logout: async () => {
-    await SecureStore.deleteItemAsync("userToken");
-    await SecureStore.deleteItemAsync("refreshToken");
+    await clearSession();
     // Les trajets d'un conducteur ne restent pas sur le téléphone après son départ
     await AsyncStorage.removeItem(RECENT_DESTINATIONS_KEY).catch(() => undefined);
   },
@@ -57,7 +55,7 @@ export const login = {
   },
 
   getCurrentUser: async () => {
-    const token = await SecureStore.getItemAsync("userToken");
+    const token = await getAccessToken();
     if (!token) return null;
 
     try {
