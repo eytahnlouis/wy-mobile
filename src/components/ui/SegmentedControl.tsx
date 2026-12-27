@@ -102,7 +102,7 @@ const createStyles = (c: Theme) => StyleSheet.create({
         alignItems: "center",
         justifyContent: "center",
     },
-    checked: StyleSheet.absoluteFillObject,
+    checked: StyleSheet.absoluteFill,
     label: {fontSize: 14, fontWeight: "700", color: c.cardText},
     labelChecked: {color: wy.white},
 });

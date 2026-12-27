@@ -10,7 +10,7 @@ let current: ThemePreference = "auto";
 // Absent sur le web, où l'app garde le réglage du navigateur.
 const apply = (preference: ThemePreference) => {
     current = preference;
-    Appearance.setColorScheme?.(preference === "auto" ? null : preference);
+    Appearance.setColorScheme?.(preference === "auto" ? "unspecified" : preference);
 };
 
 export const getThemePreference = () => current;

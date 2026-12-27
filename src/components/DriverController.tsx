@@ -181,7 +181,7 @@ const createStyles = (c: Theme) => StyleSheet.create({
         elevation: 6,
     },
     fullPillActive: {
-        ...StyleSheet.absoluteFillObject,
+        ...StyleSheet.absoluteFill,
         borderRadius: 27,
         backgroundColor: c.text,
         alignItems: "center",
