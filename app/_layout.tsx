@@ -56,7 +56,7 @@ export default function RootLayout() {
                     <Stack.Screen name="welcome" options={{animation: "fade"}}/>
                 </Stack.Protected>
                 <Stack.Protected guard={hasRegion}>
-                    {/* Simple redirection vers l'accueil : rien à animer au lancement */}
+                    {/* L'accueil : rien à animer au lancement */}
                     <Stack.Screen name="index" options={{animation: "none"}}/>
                     <Stack.Screen name="(tabs)" options={{animation: "fade"}}/>
                     <Stack.Screen name="homepage"/>
