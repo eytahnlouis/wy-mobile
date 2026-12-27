@@ -7,7 +7,6 @@ export interface Arrival {
     plate: string;
     eta_seconds: number;
     updated_at: string;
-    // Pas encore dans le contrat backend : l'UI doit fonctionner sans.
     direction?: string;
     full?: boolean;
 }

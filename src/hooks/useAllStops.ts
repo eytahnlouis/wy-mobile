@@ -8,8 +8,7 @@ import {readCache, writeCache} from "../utils/cache";
 
 /**
  * Tous les arrêts de la région, dédupliqués par stop_id.
- * HYPOTHÈSE : GET /gtfs/bus-line-stops/?region=… sans bus_line_id renvoie toutes
- * les lignes (même format que useBusStops). À confirmer côté backend.
+ * GET /gtfs/bus-line-stops/?region=… renvoie les arrêts de toutes les lignes de la région.
  */
 export function useAllStops() {
     const region = useRegion();
@@ -37,11 +36,11 @@ export function useAllStops() {
             try {
                 const res = await fetch(transitUrl("/gtfs/bus-line-stops/", region));
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                const rows: { stop: StopPoint }[] = await res.json();
+                const rows: { stop: { id: string; name: string; lat: number; lon: number } }[] = await res.json();
                 const byId = new Map<string, StopPoint>();
                 for (const row of rows) {
-                    const {stop_id, name, lat, lon} = row.stop;
-                    byId.set(stop_id, {stop_id, name, lat, lon});
+                    const {id, name, lat, lon} = row.stop;
+                    byId.set(id, {stop_id: id, name, lat, lon});
                 }
                 const data = [...byId.values()];
                 if (!cancelled) setStops(data);
