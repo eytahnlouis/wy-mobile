@@ -71,15 +71,11 @@ export default function LoginScreen() {
                     <Button variant="text" label={t.login.forgot} onPress={handleForgotPassword}/>
                 </View>
             </View>
-            <View style={styles.actions}>
-                <Button label={t.login.submit} onPress={handleLogin} loading={loading}/>
-                <Button variant="text" label={t.login.register} onPress={() => router.push("/register")}/>
-            </View>
+            <Button label={t.login.submit} onPress={handleLogin} loading={loading}/>
         </FormScreen>
     );
 }
 
 const styles = StyleSheet.create({
     forgot: {alignSelf: "flex-start", marginLeft: -20},
-    actions: {gap: 8},
 });
