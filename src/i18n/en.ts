@@ -85,7 +85,6 @@ export const en: Messages = {
         forgot: "Forgot password",
         forgotDetail:
             "Write to us from “Contact us” with your account's email address and we'll help you reset it.",
-        register: "No driver account yet? Sign up",
     },
     register: {
         confirmPassword: "Confirm password",

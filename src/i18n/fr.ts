@@ -84,7 +84,6 @@ export const fr = {
         forgot: "Mot de passe oublié",
         forgotDetail:
             "Écrivez-nous depuis « Nous contacter » avec l'adresse mail de votre compte, nous vous aiderons à le réinitialiser.",
-        register: "Pas encore de compte conducteur ? S'inscrire",
     },
     register: {
         confirmPassword: "Confirmer le mot de passe",
