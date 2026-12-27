@@ -6,6 +6,7 @@ import {supportService} from "../api/supportService";
 import {Button} from "../components/ui/Button";
 import {FormScreen} from "../components/ui/FormScreen";
 import {TextField} from "../components/ui/TextField";
+import {getRegion} from "../config/region";
 import {useMessages} from "../i18n";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -49,6 +50,8 @@ export default function SupportScreen() {
                 subject: subjectFrom(message),
                 description: message.trim(),
                 contact_email: isLoggedIn ? undefined : email.trim(),
+                // Région choisie dans l'app, jamais déduite de la position : elle n'est pas collectée
+                region: getRegion() ?? undefined,
             });
             Alert.alert(t.support.sent, t.support.sentDetail, [
                 {text: "OK", onPress: () => router.back()},
