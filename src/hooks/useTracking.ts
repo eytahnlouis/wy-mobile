@@ -25,6 +25,7 @@ export type TrackingMessage =
     timestamp: string;
     etas: StopEta[];
 }
+    | { type: "bus_offline"; bus_id: string; bus_line_id: string }
     | { type: "subscribed"; bus_line_id: string }
     | { type: "error"; code: string; detail: string };
 
@@ -210,7 +211,14 @@ const useTracking = ({busLineId, onBusUpdate}: UseTrackingOptions) => {
         if (busLineId) connect();
 
         // 🧹 Nettoyage automatique si busLineId change ou au démontage
-        return disconnect;
+        return () => {
+            // Fin de service : sans ce message, les passagers verraient encore le bus pendant 5 min.
+            // Hors réseau il ne part pas, et c'est ce délai du serveur qui retire le bus.
+            if (ws.current?.readyState === globalThis.WebSocket.OPEN) {
+                ws.current.send(JSON.stringify({type: "stop"}));
+            }
+            disconnect();
+        };
     }, [busLineId, connect, disconnect]);
 
     const sendLocation = useCallback(
