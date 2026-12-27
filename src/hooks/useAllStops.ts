@@ -1,12 +1,10 @@
 import {useEffect, useState} from "react";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import {MOCK_STOPS, USE_MOCK_ARRIVALS} from "../api/arrivalsService";
 import {transitUrl} from "../api/transitUrl";
 import type {StopPoint} from "../utils/geo";
 import {useRegion} from "../config/region";
 import type {ErrorKey} from "../i18n";
-
-const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24h, cohérent avec useBusStops
+import {readCache, writeCache} from "../utils/cache";
 
 /**
  * Tous les arrêts de la région, dédupliqués par stop_id.
@@ -28,21 +26,12 @@ export function useAllStops() {
         setLoading(true);
 
         const load = async () => {
-            let cached: { data: StopPoint[]; timestamp: number } | null = null;
-            try {
-                const raw = await AsyncStorage.getItem(cacheKey);
-                if (raw) {
-                    cached = JSON.parse(raw);
-                    if (cancelled) return;
-                    if (cached && Date.now() - cached.timestamp < CACHE_TTL_MS) {
-                        setStops(cached.data);
-                        setLoading(false);
-                        return;
-                    }
-                }
-            } catch (err) {
-                console.warn("Cache read failed:", err);
-                cached = null;
+            const cached = await readCache<StopPoint[]>(cacheKey);
+            if (cancelled) return;
+            if (cached) {
+                setStops(cached);
+                setLoading(false);
+                return;
             }
 
             try {
@@ -56,19 +45,10 @@ export function useAllStops() {
                 }
                 const data = [...byId.values()];
                 if (!cancelled) setStops(data);
-                await AsyncStorage.setItem(
-                    cacheKey,
-                    JSON.stringify({data, timestamp: Date.now()}),
-                );
+                await writeCache(cacheKey, data);
             } catch (err) {
                 console.error("Failed to fetch stops:", err);
-                if (cancelled) return;
-                if (cached) {
-                    setStops(cached.data);
-                    setError("stopsStale");
-                } else {
-                    setError("stops");
-                }
+                if (!cancelled) setError("stops");
             } finally {
                 if (!cancelled) setLoading(false);
             }

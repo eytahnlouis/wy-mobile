@@ -1,8 +1,8 @@
 import {useEffect, useState} from "react";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import {transitUrl} from "../api/transitUrl";
 import {useRegion} from "../config/region";
 import type {ErrorKey} from "../i18n";
+import {readCache, writeCache} from "../utils/cache";
 
 interface BusStop {
     id: string;
@@ -17,8 +17,6 @@ interface BusLineStop {
     stop: BusStop;
     sequence: number;
 }
-
-const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24h, cohérent avec le reste
 
 export function useBusStops(busLineId: string | null) {
     const region = useRegion();
@@ -37,21 +35,11 @@ export function useBusStops(busLineId: string | null) {
         const fetchStops = async () => {
             setLoading(true);
             setError(null);
-            let cachedEntry: { data: BusLineStop[]; timestamp: number } | null = null;
-
-            try {
-                const cached = await AsyncStorage.getItem(cacheKey);
-                if (cached) {
-                    cachedEntry = JSON.parse(cached);
-                    if (cachedEntry && Date.now() - cachedEntry.timestamp < CACHE_TTL_MS) {
-                        setStops(cachedEntry.data);
-                        setLoading(false);
-                        return;
-                    }
-                }
-            } catch (err) {
-                console.warn("Cache read failed:", err);
-                cachedEntry = null;
+            const cached = await readCache<BusLineStop[]>(cacheKey);
+            if (cached) {
+                setStops(cached);
+                setLoading(false);
+                return;
             }
 
             try {
@@ -61,18 +49,10 @@ export function useBusStops(busLineId: string | null) {
                 if (!response.ok) throw new Error(`HTTP ${response.status}`);
                 const data = await response.json();
                 setStops(data);
-                await AsyncStorage.setItem(
-                    cacheKey,
-                    JSON.stringify({data, timestamp: Date.now()})
-                );
+                await writeCache(cacheKey, data);
             } catch (err) {
                 console.error("Failed to fetch bus stops:", err);
-                if (cachedEntry) {
-                    setStops(cachedEntry.data);
-                    setError("stopsStale");
-                } else {
-                    setError("stops");
-                }
+                setError("stops");
             } finally {
                 setLoading(false);
             }
