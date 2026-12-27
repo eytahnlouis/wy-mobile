@@ -117,10 +117,10 @@ export default function HomeScreen() {
         },
     });
     return (
-        <View style={StyleSheet.absoluteFillObject}>
+        <View style={StyleSheet.absoluteFill}>
         <MapView
             ref={mapRef}
-            style={StyleSheet.absoluteFillObject}
+            style={StyleSheet.absoluteFill}
             onMapReady={() => setMapReady(true)}
             scrollEnabled // drag pour bouger
             zoomEnabled // pinch pour zoomer

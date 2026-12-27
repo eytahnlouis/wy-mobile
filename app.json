@@ -7,42 +7,27 @@
     "icon": "./assets/images/icon.png",
     "scheme": "wymobile",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
-    "infoPlist": {
-      "NSLocationWhenInUseUsageDescription": "wy@ a besoin de votre position pour vous montrer les bus à proximité."
-    },
     "locales": {
       "fr": "./languages/fr.json",
       "en": "./languages/en.json"
     },
+    "platforms": [
+      "ios",
+      "android"
+    ],
     "ios": {
       "supportsTablet": true,
       "infoPlist": {
-        "CFBundleAllowMixedLocalizations": true
+        "CFBundleAllowMixedLocalizations": true,
+        "NSLocationWhenInUseUsageDescription": "wy@ a besoin de votre position pour vous montrer les bus à proximité."
       },
       "bundleIdentifier": "com.anonymous.wy-mobile"
     },
-    "android": {
-      "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
-      },
-      "edgeToEdgeEnabled": true,
-      "predictiveBackGestureEnabled": false,
-      "permissions": [
-        "ACCESS_COARSE_LOCATION",
-        "ACCESS_FINE_LOCATION",
-        "FOREGROUND_SERVICE"
-      ]
-    },
-    "web": {
-      "output": "static",
-      "favicon": "./assets/images/favicon.png"
-    },
     "plugins": [
+      "expo-font",
+      "expo-localization",
       "expo-router",
+      "expo-secure-store",
       [
         "expo-splash-screen",
         {
@@ -55,16 +40,33 @@
           }
         }
       ],
-      "expo-secure-store",
+      "expo-status-bar",
       [
         "expo-location",
         {
           "locationAlwaysAndWhenInUsePermission": "wy@ a besoin de votre position pour afficher les bus à proximité."
         }
-      ],
-      "expo-font",
-      "expo-localization"
+      ]
     ],
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "backgroundImage": "./assets/images/android-icon-background.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "FOREGROUND_SERVICE"
+      ],
+      "package": "com.anonymous.wymobile"
+    },
+    "web": {
+      "output": "static",
+      "favicon": "./assets/images/favicon.png"
+    },
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": false

@@ -82,7 +82,7 @@ export default function DriverScreen() {
             {showMap && (
                 <MapView
                     ref={mapRef}
-                    style={StyleSheet.absoluteFillObject}
+                    style={StyleSheet.absoluteFill}
                     onMapReady={() => setMapReady(true)}
                     showsUserLocation
                     showsMyLocationButton={false}

@@ -2,7 +2,7 @@ import {useEffect, useState} from "react";
 import {useFonts} from "expo-font";
 import {Stack} from "expo-router";
 import {StatusBar} from "expo-status-bar";
-import {AppState, View, StyleSheet} from "react-native";
+import {AppState, useColorScheme, View, StyleSheet} from "react-native";
 import {restoreRegion, useRegion} from "@/src/config/region";
 import {restoreLanguagePreference} from "@/src/i18n";
 import {restoreThemePreference} from "@/src/theme/themePreference";
@@ -13,6 +13,7 @@ import {purgeExpiredCache} from "@/src/utils/cache";
 export default function RootLayout() {
     // Même fond que les écrans : évite un flash pendant les transitions
     const backgroundColor = useTheme().card;
+    const isDark = useColorScheme() === "dark";
     // On n'attend pas les polices : le texte s'affiche d'abord en police système
     useFonts({
         "ZenDots-Regular": require("@/assets/fonts/ZenDots-Regular.ttf"),
@@ -46,6 +47,8 @@ export default function RootLayout() {
                 screenOptions={{
                     headerShown: false, // Masque le header par défaut
                     contentStyle: {backgroundColor},
+                    // Depuis Expo 58, iOS lit la couleur de l'heure et de la batterie ici, et non dans <StatusBar>
+                    statusBarStyle: isDark ? "light" : "dark",
                     // Même glissement sur les deux systèmes : l'ancien écran recule pendant que le nouveau entre.
                     // Sur iOS c'est l'animation native, qui suit le doigt au retour.
                     animation: reduceMotion ? "fade" : "ios_from_right",
@@ -56,7 +59,7 @@ export default function RootLayout() {
                     <Stack.Screen name="welcome" options={{animation: "fade"}}/>
                 </Stack.Protected>
                 <Stack.Protected guard={hasRegion}>
-                    {/* Simple redirection vers l'accueil : rien à animer au lancement */}
+                    {/* L'accueil : rien à animer au lancement */}
                     <Stack.Screen name="index" options={{animation: "none"}}/>
                     <Stack.Screen name="(tabs)" options={{animation: "fade"}}/>
                     <Stack.Screen name="homepage"/>

@@ -141,7 +141,7 @@ export function MainMenu({visible, onClose}: MainMenuProps) {
 }
 
 const createStyles = (c: Theme) => StyleSheet.create({
-    veil: {...StyleSheet.absoluteFillObject, backgroundColor: c.veil},
+    veil: {...StyleSheet.absoluteFill, backgroundColor: c.veil},
     burger: {position: "absolute", right: BURGER_RIGHT},
     center: {flex: 1, alignItems: "center", justifyContent: "center"},
     panel: {
