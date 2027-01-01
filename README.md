@@ -1,50 +1,48 @@
-# Welcome to your Expo app 👋
+# wy@, le bus sans l'attente
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+**wy@ donne en temps réel l'heure d'arrivée des bus à Saint-Martin.** L'île n'a pas ce que les grandes villes ont déjà :
+un moyen de savoir quand le bus passe. Ce dépôt contient l'app mobile, pour les passagers et les conducteurs.
 
-## Get started
+<p align="center">
+  <img src="docs/images/app-passager.png" width="260" alt="Écran passager : l'arrêt le plus proche, les bus qui arrivent et le conseil « Pars dans 12 min »">
+  &nbsp;&nbsp;
+  <img src="docs/images/app-bienvenue.png" width="260" alt="Première ouverture : choix de la région">
+</p>
 
-1. Install dependencies
+*Captures faites dans un navigateur, avec des lignes et des bus fictifs.*
 
-   ```bash
-   npm install
-   ```
+## Ce que fait l'app
 
-2. Start the app
+- **Passager** : sans compte. L'app trouve l'arrêt le plus proche et dit quand partir, temps de marche compris.
+- **Conducteur** : se connecte, choisit sa ligne, appuie sur START et signale quand le bus est plein. Son téléphone
+  partage la position du bus, sans boîtier à installer.
+- **Français et anglais**, thème clair et sombre.
 
-   ```bash
-   npx expo start
-   ```
+## Technologies
 
-In the output, you'll find options to open the app in a
+React Native, Expo (Expo Router), TypeScript, WebSocket avec reconnexion automatique.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## Essayer l'app
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+Il faut Node.js et un téléphone ou un émulateur.
 
 ```bash
-npm run reset-project
+npm install
+EXPO_PUBLIC_MOCK_ARRIVALS=true npx expo start
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Cette option utilise des arrêts et des horaires fictifs, pour voir l'écran des prochains bus sans connexion au service.
 
-## Learn more
+## Organisation du code
 
-To learn more about developing your project with Expo, look at the following resources:
+| Dossier | Contenu |
+|:--|:--|
+| `app/` | Routes (Expo Router) |
+| `src/screens/` | Écrans |
+| `src/components/` | Composants d'interface |
+| `src/hooks/` | GPS, temps réel, prochains bus |
+| `src/i18n/` | Français et anglais |
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Auteur
 
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Eytahn LOUIS. Projet personnel, conçu et réalisé seul, avec l'aide de l'IA (Claude) pour le développement.
